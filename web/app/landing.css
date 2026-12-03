@@ -106,6 +106,93 @@
   gap: 17px;
 }
 
+.rb-user-summary {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  color: var(--rb-ink);
+  text-decoration: none;
+}
+
+.rb-user-avatar {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  overflow: hidden;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--rb-mint);
+  color: var(--rb-forest);
+}
+
+.rb-avatar-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rb-user-name {
+  max-width: 145px;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rb-desktop-account-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.rb-dashboard,
+.rb-sign-out,
+.rb-mobile-sign-out {
+  color: var(--rb-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.rb-dashboard:hover,
+.rb-sign-out:hover,
+.rb-mobile-sign-out:hover {
+  color: var(--rb-forest);
+}
+
+.rb-sign-out,
+.rb-mobile-sign-out {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.rb-sign-out:disabled,
+.rb-mobile-sign-out:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.rb-auth-pending {
+  display: block;
+  width: 120px;
+  height: 28px;
+}
+
+.rb-auth-error {
+  margin: 0;
+  padding: 8px 20px;
+  background: #fff1f0;
+  color: #b42318;
+  font-size: 12px;
+  text-align: center;
+}
+
 .rb-sign-in {
   color: var(--rb-ink);
 }
@@ -657,6 +744,14 @@
     margin-left: auto;
   }
 
+  .rb-desktop-account-actions {
+    display: none;
+  }
+
+  .rb-user-name {
+    max-width: 100px;
+  }
+
   .rb-create-account {
     min-height: 39px;
     padding: 0 13px;
@@ -690,6 +785,12 @@
 
   .rb-mobile-nav a:last-child {
     border-bottom: 0;
+  }
+
+  .rb-mobile-nav .rb-mobile-sign-out {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rb-line);
+    text-align: left;
   }
 
   .rb-hero-inner {
@@ -761,6 +862,10 @@
 
   .rb-header-actions {
     gap: 8px;
+  }
+
+  .rb-user-name {
+    max-width: 70px;
   }
 
   .rb-create-account {

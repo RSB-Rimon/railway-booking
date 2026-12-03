@@ -2,6 +2,7 @@ import { IBM_Plex_Mono, Inter, Plus_Jakarta_Sans } from "next/font/google"
 
 import "./globals.css"
 import "./landing.css"
+import "./signup.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
 

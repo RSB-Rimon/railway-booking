@@ -1,0 +1,399 @@
+.rb-dashboard-shell {
+  --rb-forest: #07543f;
+  --rb-deep: #063d30;
+  --rb-red: #e53935;
+  --rb-mint: #eaf3ec;
+  --rb-paper: #f7f9f5;
+  --rb-ink: #17352b;
+  --rb-muted: #647a70;
+  --rb-line: #dce7df;
+  min-height: 100vh;
+  background: var(--rb-paper);
+  color: var(--rb-ink);
+  font-family: var(--font-inter), sans-serif;
+}
+
+.rb-dashboard-frame {
+  display: grid;
+  width: min(100%, 1440px);
+  min-height: calc(100vh - 60px);
+  grid-template-columns: 250px minmax(0, 1fr);
+  margin: 0 auto;
+}
+
+.rb-dashboard-sidebar {
+  display: flex;
+  flex-direction: column;
+  padding: 28px 16px 22px;
+  border-right: 1px solid var(--rb-line);
+  background: #fff;
+}
+
+.rb-dashboard-workspace {
+  display: grid;
+  gap: 5px;
+  padding: 0 12px 23px;
+  border-bottom: 1px solid var(--rb-line);
+}
+
+.rb-dashboard-workspace span,
+.rb-dashboard-heading > p {
+  margin: 0;
+  color: var(--rb-forest);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.rb-dashboard-workspace strong {
+  font-family: var(--font-plus-jakarta), sans-serif;
+  font-size: 17px;
+  letter-spacing: -0.035em;
+}
+
+.rb-dashboard-nav {
+  display: grid;
+  gap: 5px;
+  margin-top: 21px;
+}
+
+.rb-dashboard-nav a {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 11px;
+  padding: 0 12px;
+  border-radius: 4px;
+  color: var(--rb-muted);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.rb-dashboard-nav a:hover,
+.rb-dashboard-nav a[aria-current="page"] {
+  background: var(--rb-mint);
+  color: var(--rb-forest);
+}
+
+.rb-dashboard-nav a[aria-current="page"] {
+  font-weight: 600;
+}
+
+.rb-dashboard-sidebar-note {
+  margin: auto 12px 0;
+  padding-top: 20px;
+  color: var(--rb-muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.rb-dashboard-main {
+  min-width: 0;
+  padding: 48px clamp(24px, 5vw, 64px) 64px;
+}
+
+.rb-dashboard-content {
+  width: min(100%, 980px);
+  margin: 0 auto;
+}
+
+.rb-dashboard-heading {
+  margin-bottom: 34px;
+}
+
+.rb-dashboard-heading h1 {
+  margin: 8px 0 7px;
+  font-family: var(--font-plus-jakarta), sans-serif;
+  font-size: clamp(28px, 3.4vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+}
+
+.rb-dashboard-heading > span {
+  color: var(--rb-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.rb-dashboard-section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.rb-dashboard-section-heading h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.rb-dashboard-section-heading p {
+  margin: 0;
+  color: var(--rb-muted);
+  font-size: 11px;
+}
+
+.rb-dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.rb-dashboard-card {
+  display: grid;
+  min-height: 196px;
+  grid-template-rows: auto 1fr auto;
+  gap: 12px;
+  padding: 19px;
+  border: 1px solid var(--rb-line);
+  border-radius: 5px;
+  background: #fff;
+}
+
+.rb-dashboard-card-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 4px;
+  background: var(--rb-mint);
+  color: var(--rb-forest);
+}
+
+.rb-dashboard-card h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.rb-dashboard-card p {
+  margin: 0;
+  color: var(--rb-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.rb-dashboard-card > a {
+  width: fit-content;
+  color: var(--rb-forest);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.rb-dashboard-card > a:hover {
+  color: var(--rb-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rb-dashboard-card[data-available="false"] > a {
+  opacity: 0.72;
+}
+
+.rb-dashboard-coming-soon {
+  color: var(--rb-muted);
+  font-size: 10px;
+}
+
+.rb-role-management-panel {
+  width: min(100%, 680px);
+  padding: clamp(20px, 4vw, 30px);
+  border: 1px solid var(--rb-line);
+  border-radius: 5px;
+  background: #fff;
+}
+
+.rb-role-management-intro {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--rb-line);
+}
+
+.rb-role-management-intro h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.rb-role-management-intro p {
+  margin: 7px 0 0;
+  color: var(--rb-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.rb-role-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(180px, 0.8fr);
+  gap: 18px 14px;
+  padding-top: 21px;
+}
+
+.rb-role-field {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  color: var(--rb-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.rb-role-field-user-id {
+  grid-column: 1 / -1;
+}
+
+.rb-role-field input,
+.rb-role-field select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--rb-line);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--rb-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.rb-role-field input::placeholder {
+  color: #8a9b92;
+}
+
+.rb-role-field input:focus-visible,
+.rb-role-field select:focus-visible,
+.rb-role-submit:focus-visible,
+.rb-dashboard-shell a:focus-visible,
+.rb-dashboard-shell button:focus-visible {
+  outline: 3px solid rgb(7 84 63 / 32%);
+  outline-offset: 2px;
+}
+
+.rb-role-message {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.rb-role-error {
+  color: #b42318;
+}
+
+.rb-role-success {
+  color: var(--rb-forest);
+}
+
+.rb-role-submit {
+  min-height: 44px;
+  grid-column: 1 / -1;
+  border: 0;
+  border-radius: 4px;
+  background: var(--rb-forest);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.rb-role-submit:hover:not(:disabled) {
+  background: var(--rb-deep);
+}
+
+.rb-role-submit:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.rb-role-access-note {
+  margin: 19px 0 0;
+  color: var(--rb-muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+@media (max-width: 900px) {
+  .rb-dashboard-frame {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .rb-dashboard-main {
+    padding-right: 28px;
+    padding-left: 28px;
+  }
+}
+
+@media (max-width: 760px) {
+  .rb-dashboard-frame {
+    min-height: calc(100vh - 68px);
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .rb-dashboard-sidebar {
+    padding: 15px 20px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--rb-line);
+  }
+
+  .rb-dashboard-workspace,
+  .rb-dashboard-sidebar-note {
+    display: none;
+  }
+
+  .rb-dashboard-nav {
+    display: flex;
+    gap: 4px;
+    margin: 0;
+    overflow-x: auto;
+  }
+
+  .rb-dashboard-nav a {
+    flex: 0 0 auto;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+
+  .rb-dashboard-main {
+    padding: 34px 22px 48px;
+  }
+}
+
+@media (max-width: 540px) {
+  .rb-dashboard-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .rb-dashboard-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .rb-role-form {
+    grid-template-columns: 1fr;
+  }
+
+  .rb-role-field-user-id,
+  .rb-role-message,
+  .rb-role-submit {
+    grid-column: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-dashboard-shell *,
+  .rb-dashboard-shell *::before,
+  .rb-dashboard-shell *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
