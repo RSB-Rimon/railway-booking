@@ -5,6 +5,7 @@ import Image from "next/image"
 import { Menu, TrainFront, UserRound, X } from "lucide-react"
 
 import { authClient } from "@/lib/auth-client"
+import { isStaffRole } from "@/lib/user-role"
 
 const navigation = [
   { label: "Search trains", href: "#booking-search" },
@@ -15,9 +16,11 @@ const navigation = [
 
 export default function Navbar({
   isSignupPage = false,
+  isLoginPage = false,
   isDashboardPage = false,
 }: {
   isSignupPage?: boolean
+  isLoginPage?: boolean
   isDashboardPage?: boolean
 }) {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -26,7 +29,9 @@ export default function Navbar({
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const { data: session, isPending } = authClient.useSession()
   const user = session?.user
-  const isNestedPage = isSignupPage || isDashboardPage
+  const userRole = user && "role" in user ? user.role : undefined
+  const canAccessDashboard = isStaffRole(userRole)
+  const isNestedPage = isSignupPage || isLoginPage || isDashboardPage
 
   function closeMenu() {
     setMenuOpen(false)
@@ -60,13 +65,15 @@ export default function Navbar({
     if (user) {
       return (
         <>
-          <a
-            className={mobile ? undefined : "rb-dashboard"}
-            href="/dashboard"
-            onClick={mobile ? closeMenu : undefined}
-          >
-            Dashboard
-          </a>
+          {canAccessDashboard ? (
+            <a
+              className={mobile ? undefined : "rb-dashboard"}
+              href="/dashboard"
+              onClick={mobile ? closeMenu : undefined}
+            >
+              Dashboard
+            </a>
+          ) : null}
           <button
             className={mobile ? "rb-mobile-sign-out" : "rb-sign-out"}
             disabled={signingOut}
@@ -83,10 +90,14 @@ export default function Navbar({
       return null
     }
 
+    if (isLoginPage) {
+      return null
+    }
+
     return (
       <a
         className={mobile ? undefined : "rb-sign-in"}
-        href={isNestedPage ? "/#login" : "#login"}
+        href="/login"
         onClick={mobile ? closeMenu : undefined}
       >
         Log in
@@ -131,7 +142,7 @@ export default function Navbar({
         <div className="rb-header-actions">
           {user ? (
             <>
-              <a className="rb-user-summary" href="/dashboard">
+              <div className="rb-user-summary">
                 <span className="rb-user-avatar" aria-hidden="true">
                   {user.image ? (
                     <Image
@@ -147,7 +158,7 @@ export default function Navbar({
                   )}
                 </span>
                 <span className="rb-user-name">{user.name || user.email}</span>
-              </a>
+              </div>
               <div className="rb-desktop-account-actions">
                 {accountActions()}
               </div>
@@ -159,12 +170,11 @@ export default function Navbar({
             />
           ) : (
             <>
-              <a
-                className="rb-sign-in"
-                href={isNestedPage ? "/#login" : "#login"}
-              >
-                Log in
-              </a>
+              {isLoginPage ? null : (
+                <a className="rb-sign-in" href="/login">
+                  Log in
+                </a>
+              )}
               <a className="rb-create-account" href="/signup">
                 Sign up
               </a>

@@ -1,5 +1,8 @@
 import Link from "next/link"
 import { TicketCheck, TrainFront, UsersRound } from "lucide-react"
+import { redirect } from "next/navigation"
+
+import { getCurrentUser } from "@/lib/server-session"
 
 const dashboardSections = [
   {
@@ -9,14 +12,16 @@ const dashboardSections = [
     label: "Manage users",
     icon: UsersRound,
     available: true,
+    adminOnly: true,
   },
   {
     title: "Train management",
     description: "Create trains and update their schedule or fare.",
     href: "/dashboard/trains",
-    label: "Open train management",
+    label: "Manage train services",
     icon: TrainFront,
-    available: false,
+    available: true,
+    adminOnly: false,
   },
   {
     title: "Booking administration",
@@ -25,10 +30,20 @@ const dashboardSections = [
     label: "Open booking administration",
     icon: TicketCheck,
     available: false,
+    adminOnly: false,
   },
 ]
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const user = await getCurrentUser()
+  if (!user) {
+    redirect("/")
+  }
+
+  const visibleSections = dashboardSections.filter(
+    (section) => !section.adminOnly || user.role === "ADMIN"
+  )
+
   return (
     <div className="rb-dashboard-content">
       <header className="rb-dashboard-heading">
@@ -43,7 +58,7 @@ export default function DashboardPage() {
           <p>Choose an area to continue.</p>
         </div>
         <div className="rb-dashboard-cards">
-          {dashboardSections.map((section) => {
+          {visibleSections.map((section) => {
             const Icon = section.icon
 
             return (

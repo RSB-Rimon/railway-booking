@@ -3,19 +3,15 @@
 import { useState, type FormEvent } from "react"
 
 import { apiBaseUrl } from "@/lib/auth-client"
+import { isUserRole, USER_ROLES, type UserRole } from "@/lib/user-role"
 
-const roles = ["PASSENGER", "OPERATOR", "ADMIN"] as const
-type UserRole = (typeof roles)[number]
+const roles = USER_ROLES
 
 interface ManagedUser {
   id: string
   name: string
   email: string
   role: UserRole
-}
-
-function isUserRole(value: string): value is UserRole {
-  return roles.some((role) => role === value)
 }
 
 function isManagedUser(value: unknown): value is ManagedUser {

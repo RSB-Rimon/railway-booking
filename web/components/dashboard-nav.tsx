@@ -8,20 +8,32 @@ import {
   TrainFront,
   UsersRound,
 } from "lucide-react"
+import type { UserRole } from "@/lib/user-role"
 
-const navigation = [
-  { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Users and roles", href: "/dashboard/users", icon: UsersRound },
-  { label: "Train management", href: "/dashboard/trains", icon: TrainFront },
-  {
-    label: "Booking administration",
-    href: "/dashboard/bookings",
-    icon: TicketCheck,
-  },
-]
+interface DashboardNavProps {
+  role: UserRole
+}
 
-export default function DashboardNav() {
+export default function DashboardNav({ role }: DashboardNavProps) {
   const pathname = usePathname()
+  const navigation = [
+    { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
+    ...(role === "ADMIN"
+      ? [
+          {
+            label: "Users and roles",
+            href: "/dashboard/users",
+            icon: UsersRound,
+          },
+        ]
+      : []),
+    { label: "Train management", href: "/dashboard/trains", icon: TrainFront },
+    {
+      label: "Booking administration",
+      href: "/dashboard/bookings",
+      icon: TicketCheck,
+    },
+  ]
 
   return (
     <nav className="rb-dashboard-nav" aria-label="Dashboard navigation">
