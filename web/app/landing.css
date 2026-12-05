@@ -322,6 +322,16 @@
   box-shadow: 0 16px 38px rgb(6 61 48 / 10%);
 }
 
+.rb-search-page {
+  min-height: calc(100vh - 60px);
+  padding: 48px 0;
+  background: var(--rb-paper);
+}
+
+.rb-search-page .rb-booking-panel {
+  margin: 0 auto;
+}
+
 .rb-booking-top {
   display: flex;
   align-items: center;
