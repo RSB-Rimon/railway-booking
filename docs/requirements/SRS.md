@@ -71,6 +71,11 @@
 
 ### 3.2 Train search and discovery
 
+Initial search increment: submitting the form loads the complete public train catalog
+without applying the entered route or date filters, and displays the total train
+count. Filtered results and per-train result details remain the target behavior for
+a later increment.
+
 | ID | Requirement |
 |---|---|
 | FR-005 | The system shall accept search criteria consisting of origin, destination, and departure date. |
@@ -216,9 +221,13 @@
 
 ### US-001 — Search trains
 
+The initial increment displays the total count from the unfiltered catalog.
+Criteria-based results and per-train details in AC-US-001-02 through AC-US-001-04
+remain deferred.
+
 | AC ID | Acceptance criterion | Linked requirements |
 |---|---|---|
-| AC-US-001-01 | Given valid origin, destination, and departure date, the system displays matching trains. | FR-003, FR-005 |
+| AC-US-001-01 | Given a Guest submits the search form, the system loads the complete public catalog without applying route or date filters and displays its total train count without login. | FR-003, FR-005 |
 | AC-US-001-02 | Each displayed train includes required train fields and remaining seats. | FR-006 |
 | AC-US-001-03 | Displayed train times are in Bangladesh timezone. | FR-007 |
 | AC-US-001-04 | Displayed fares are in BDT. | FR-008 |

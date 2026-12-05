@@ -1,7 +1,7 @@
 "use client"
 
-import { useState } from "react"
-import Link from "next/link"
+import { useState, type FormEvent } from "react"
+import { useRouter } from "next/navigation"
 import {
   ArrowLeftRight,
   CalendarDays,
@@ -9,20 +9,50 @@ import {
   UsersRound,
 } from "lucide-react"
 
+interface TrainSearchValues {
+  from: string
+  to: string
+  journeyDate: string
+  passengers: string
+}
+
 export default function TrainSearchForm({
   id,
   searchHref,
+  initialValues,
 }: {
   id: string
   searchHref?: string
+  initialValues?: Partial<TrainSearchValues>
 }) {
-  const [from, setFrom] = useState("")
-  const [to, setTo] = useState("")
-  const [passengers, setPassengers] = useState("1")
+  const router = useRouter()
+  const [from, setFrom] = useState(initialValues?.from ?? "")
+  const [to, setTo] = useState(initialValues?.to ?? "")
+  const [journeyDate, setJourneyDate] = useState(
+    initialValues?.journeyDate ?? ""
+  )
+  const [passengers, setPassengers] = useState(
+    initialValues?.passengers ?? "1"
+  )
 
   function swapStations() {
     setFrom(to)
     setTo(from)
+  }
+
+  function submitSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!searchHref) {
+      return
+    }
+
+    const searchParams = new URLSearchParams({
+      from,
+      to,
+      journeyDate,
+      passengers,
+    })
+    router.push(`${searchHref}?${searchParams.toString()}`)
   }
 
   return (
@@ -45,7 +75,7 @@ export default function TrainSearchForm({
         </p>
       </div>
 
-      <div className="rb-booking-form">
+      <form className="rb-booking-form" onSubmit={submitSearch}>
         <div className="rb-route-fields">
           <label className="rb-booking-field rb-station-field">
             <span className="rb-field-label">From</span>
@@ -54,6 +84,7 @@ export default function TrainSearchForm({
               name="from"
               onChange={(event) => setFrom(event.target.value)}
               placeholder="Departure station"
+              required
               value={from}
             />
           </label>
@@ -74,6 +105,7 @@ export default function TrainSearchForm({
               name="to"
               onChange={(event) => setTo(event.target.value)}
               placeholder="Destination station"
+              required
               value={to}
             />
           </label>
@@ -83,7 +115,13 @@ export default function TrainSearchForm({
           <span className="rb-field-label">Journey date</span>
           <span className="rb-input-with-icon">
             <CalendarDays size={18} aria-hidden="true" />
-            <input name="journeyDate" type="date" />
+            <input
+              name="journeyDate"
+              onChange={(event) => setJourneyDate(event.target.value)}
+              required
+              type="date"
+              value={journeyDate}
+            />
           </span>
         </label>
 
@@ -105,23 +143,20 @@ export default function TrainSearchForm({
           </span>
         </label>
 
-        {searchHref ? (
-          <Link className="rb-search-button" href={searchHref}>
-            <Search size={18} strokeWidth={2} aria-hidden="true" />
-            <span>Search trains</span>
-          </Link>
-        ) : (
-          <button
-            aria-label="Train search is not available in this preview"
-            className="rb-search-button"
-            disabled
-            type="button"
-          >
-            <Search size={18} strokeWidth={2} aria-hidden="true" />
-            <span>Search trains</span>
-          </button>
-        )}
-      </div>
+        <button
+          aria-label={
+            searchHref
+              ? undefined
+              : "Train search is not available in this preview"
+          }
+          className="rb-search-button"
+          disabled={!searchHref}
+          type="submit"
+        >
+          <Search size={18} strokeWidth={2} aria-hidden="true" />
+          <span>Search trains</span>
+        </button>
+      </form>
     </section>
   )
 }

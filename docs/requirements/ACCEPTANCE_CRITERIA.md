@@ -37,9 +37,14 @@
 
 ## 4. UC-003 — Search Trains by Origin, Destination, and Date
 
+In the initial search increment, the submitted route and date are retained in the
+form but do not filter the public catalog. The page loads all catalog trains and
+displays the total count. Criteria-based results in AC-UC-003-02 through
+AC-UC-003-04 remain deferred.
+
 | AC ID | Given | When | Then | Linked requirements |
 |---|---|---|---|---|
-| AC-UC-003-01 | An actor is a Guest with no session. | The actor submits origin, destination, and departure date. | Matching trains are displayed and no login is required. | FR-003, FR-005, PERM-001 |
+| AC-UC-003-01 | An actor is a Guest with no session. | The actor submits the search form. | The complete public catalog is loaded without applying route or date filters, its total train count is displayed, and no login is required. | FR-003, FR-005, PERM-001 |
 | AC-UC-003-02 | At least one train matches the submitted criteria. | Search results are displayed. | Every result includes train name/number, origin, destination, departure time, arrival time, fare, and remaining seats. | FR-006 |
 | AC-UC-003-03 | A search result is displayed. | Train times are rendered. | Departure and arrival times are aligned with Bangladesh timezone. | FR-007, NFR-003 |
 | AC-UC-003-04 | A search result is displayed. | Fare is rendered. | The fare is expressed in BDT. | FR-008, NFR-004 |

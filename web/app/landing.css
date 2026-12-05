@@ -332,6 +332,52 @@
   margin: 0 auto;
 }
 
+.rb-search-catalog {
+  width: min(calc(100% - 104px), 1120px);
+  margin: 28px auto 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--rb-line);
+}
+
+.rb-search-catalog h1 {
+  margin: 0;
+  color: var(--rb-forest);
+  font-family: var(--font-plus-jakarta), sans-serif;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+.rb-search-catalog-count {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 10px 0 0;
+  color: var(--rb-ink);
+  font-size: 14px;
+}
+
+.rb-search-catalog-count strong {
+  color: var(--rb-forest);
+  font-family: var(--font-plus-jakarta), sans-serif;
+  font-size: 36px;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.rb-search-catalog-note,
+.rb-search-catalog-error {
+  margin: 10px 0 0;
+  color: var(--rb-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.rb-search-catalog-error {
+  color: #b42318;
+}
+
 .rb-booking-top {
   display: flex;
   align-items: center;
@@ -667,6 +713,10 @@
     width: calc(100% - 48px);
   }
 
+  .rb-search-catalog {
+    width: calc(100% - 48px);
+  }
+
   .rb-booking-form {
     grid-template-columns:
       minmax(0, 1.35fr) minmax(140px, 0.85fr) minmax(140px, 0.85fr) 135px;
@@ -845,6 +895,10 @@
     margin-top: -48px;
     padding: 22px 22px 18px;
   }
+
+  .rb-search-catalog {
+    width: calc(100% - 40px);
+  }
 }
 
 @media (max-width: 540px) {
@@ -913,6 +967,10 @@
     width: calc(100% - 32px);
     margin: -58px auto 30px;
     padding: 13px 15px 15px;
+  }
+
+  .rb-search-catalog {
+    width: calc(100% - 32px);
   }
 
   .rb-benefits-inner {

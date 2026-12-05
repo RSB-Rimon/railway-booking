@@ -212,7 +212,7 @@ Response envelope:
 
 | Endpoint | Filters | Sort allowlist (default first) | Status |
 |---|---|---|---|
-| `GET /trains` | `origin` (required), `destination` (required), `departureDate` (required) | `departureTime:asc`, `fare:asc`, `createdAt:desc` | Sort fields provisional under AMB-004. |
+| `GET /trains` | None for the initial catalog-count increment; route/date filtering is deferred. | None | Returns the full public catalog. |
 | `GET /trains/manage` | None; Operators are scoped to their own `createdBy`, Admins see all | `createdAt:desc` | Requires Operator or Admin session. |
 | `GET /bookings` | `status`, `trainId`, `fromDate`, `toDate`, `userId` (staff only) | `createdAt:desc`, `confirmedAt:desc` | Stable for v1. |
 
@@ -229,9 +229,13 @@ Response envelope:
 
 #### `GET /api/v1/trains`
 
-Search trains. Response: paginated `TrainSummary` including advisory `remainingSeats`. Requires public access; no session.
-
-Query example: `?origin=Dhaka&destination=Chattogram&departureDate=2026-12-05&page=1&pageSize=20&sort=departureTime:asc`
+Initial behavior loads the complete public catalog with no query parameters; the
+search page displays its total count without applying submitted route/date values.
+The current response is `{ "data": [...] }`, with each train including `id`,
+`name`, `number`, `origin`, `destination`, `departureTime`, `arrivalTime`,
+`timezone`, `fare`, `capacity`, `remainingSeats`, and `advisory`. Requires public
+access; no session. Criteria-based filtering and paginated search results remain
+deferred.
 
 #### `GET /api/v1/trains/{trainId}`
 
