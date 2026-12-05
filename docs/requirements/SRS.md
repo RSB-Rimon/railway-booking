@@ -19,7 +19,7 @@
 | BR-006 | Confirm a booking only after successful payment and available capacity. | Reliable confirmation |
 | BR-007 | Send booking confirmation by email to the registered email address. | Proof of booking |
 | BR-008 | Provide separate passenger, operator, and admin capabilities. | Role-based operation |
-| BR-009 | Let operator/admin staff create and maintain train schedules and fixed fares. | Train management |
+| BR-009 | Let operator/admin staff create and maintain train schedules and fixed fares, with Operators restricted to their own trains. | Train management |
 | BR-010 | Let operator/admin staff view bookings. | Staff visibility |
 | BR-011 | Exclude cancellation, refund workflow, waitlist, seat class, seat selection, seat holds, and automatic refunds from MVP. | Simple MVP scope |
 | BR-012 | Show a clear refund notice when payment succeeds but tickets are no longer available. | Paid-but-unconfirmed handling |
@@ -48,7 +48,7 @@
 | PERM-004 | Book tickets | No | Yes | No | No |
 | PERM-005 | View own bookings | No | Yes | No | No |
 | PERM-006 | View all bookings | No | No | Yes | Yes |
-| PERM-007 | Create/update trains and fares | No | No | Yes | Yes |
+| PERM-007 | Manage trains and fares (Operators: own trains; Admins: all trains) | No | No | Yes | Yes |
 | PERM-008 | Change train capacity | No | No | No | No |
 | PERM-009 | Manage users and roles | No | No | No | Yes |
 | PERM-010 | Manually create/amend bookings | No | No | No | No |
@@ -122,6 +122,8 @@
 | FR-023 | An Operator or Admin shall be able to view all bookings. |
 | FR-024 | An Admin shall be able to create users and change user roles. |
 | FR-025 | The system shall enforce PERM-001 through PERM-013 for every capability, regardless of how the capability is accessed. |
+| FR-033 | The system shall save the authenticated creator's user ID with each train and restrict an Operator's train listing, updates, and deletion to trains created by that Operator. Admins may manage all trains. |
+| FR-034 | The system shall reject train deletion when any booking references the train or its confirmed ticket count is non-zero. |
 
 ### 3.8 Explicit MVP exclusions
 

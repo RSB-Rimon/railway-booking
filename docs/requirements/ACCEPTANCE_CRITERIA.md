@@ -137,6 +137,10 @@
 | AC-UC-011-03 | Any actor submits a capacity change for a train. | The change is evaluated. | The change is rejected and capacity remains 100. | FR-022, PERM-008, CON-001 |
 | AC-UC-011-04 | An authenticated Passenger attempts to create or update a train. | The attempt is evaluated. | Access is denied. | FR-025, PERM-007, BINV-017 |
 | AC-UC-011-05 | Train details are displayed after creation or update. | Times and fare are rendered. | Times are aligned with Bangladesh timezone and fare is expressed in BDT. | FR-007, FR-008, NFR-003, NFR-004 |
+| AC-UC-011-06 | An Operator creates a train and requests the management list. | The train is saved and the list is loaded. | The train stores the authenticated Operator's user ID as `createdBy`, and the Operator sees only trains created by that account. | FR-033, BINV-027 |
+| AC-UC-011-07 | An Operator attempts to update or delete a train created by another account. | The request is evaluated. | The operation is denied without exposing whether the other Operator's train exists. | FR-033, PERM-007, BINV-027 |
+| AC-UC-011-08 | A booking references a train or its confirmed ticket count is non-zero. | An Operator or Admin attempts to delete the train. | Deletion is rejected and the train remains available for booking history. | FR-034, BINV-028 |
+| AC-UC-011-09 | An Operator or Admin deletes a train with no booking history and no confirmed tickets. | The delete request succeeds. | The train is removed from train management and the public catalog. | FR-034 |
 
 ---
 

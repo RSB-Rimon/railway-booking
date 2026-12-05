@@ -8,7 +8,7 @@
     "build": "tsc -p tscongig.build.json",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "tsx --test src/modules/identity/user.domain.test.ts src/modules/train/train.domain.test.ts"
   },
   "keywords": [],
   "author": "",

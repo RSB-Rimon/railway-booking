@@ -45,6 +45,8 @@ Rules that depend on deferred ambiguities are not defined as MVP rules. They are
 | BINV-024 | Fares and paid amounts shall be displayed in BDT. | Search, checkout, email, and history show BDT amounts. | FR-008, NFR-004 |
 | BINV-025 | Payment shall be made through SSLCommerz. | Booking flow does not collect card details directly and uses configured SSLCommerz methods. | FR-014, NFR-007 |
 | BINV-026 | Role permissions shall be enforced for every capability. | Unauthorized access is denied and exposes no restricted booking data. | FR-025, NFR-002 |
+| BINV-027 | A train records its creator; Operators may manage only trains created by their own session, while Admins may manage any train. | Create derives `createdBy` from the authenticated session; Operator list, update, and delete operations are scoped to that user; Admin operations are unscoped. | FR-033 |
+| BINV-028 | A train with booking history cannot be deleted. | Delete is rejected when any booking references the train or its confirmed count is non-zero. | FR-034 |
 
 ---
 
@@ -107,7 +109,9 @@ flowchart TD
 | Book tickets | Passenger | Denied |
 | View own bookings | Passenger | Denied |
 | View all bookings | Operator, Admin | Denied |
-| Create/update trains and fares | Operator, Admin | Denied |
+| Create trains | Operator, Admin | Denied |
+| Read/update trains and fares | Operator: own trains; Admin: all trains | Denied |
+| Delete trains without booking history | Operator: own trains; Admin: all trains | Denied |
 | Change train capacity | None | Denied |
 | Manage users and roles | Admin | Denied |
 | Manually create/amend bookings | None | Denied |

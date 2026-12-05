@@ -123,6 +123,7 @@ Represents a bookable train with schedule/route fields, fixed fare, fixed capaci
 | `fare` | Money | Yes | Yes | `{ amountMinor: long, currency: "BDT" }`. Fixed per train in MVP. |
 | `capacity` | int | Yes | **No** | Always `100`. No role may change it (BINV-001, EX-006). |
 | `confirmedCount` | int | Yes | Yes | Authoritative count of tickets in confirmed bookings. Range `0..100`. |
+| `createdBy` | string | Yes for new trains | No | Better Auth user ID from the authenticated session; Operators can manage only their own trains. Older records without this field are not visible to Operator management lists. |
 | `createdAt` | Date | Yes | No | Creation timestamp. |
 | `updatedAt` | Date | Yes | Yes | Last staff edit timestamp. |
 
@@ -143,6 +144,7 @@ Illustrative document:
   "fare": { "amountMinor": 85000, "currency": "BDT" },
   "capacity": 100,
   "confirmedCount": 37,
+  "createdBy": "usr_01J8ZQ3M4K",
   "createdAt": { "$date": "2026-11-28T09:00:00Z" },
   "updatedAt": { "$date": "2026-11-28T09:00:00Z" }
 }
@@ -273,6 +275,7 @@ Illustrative document:
 | `user` → `session` | `session.userId` (string) | Better Auth | Adapter-managed. |
 | `user` → `account` | `account.userId` (string) | Better Auth | Adapter-managed. Credential `accountId` also equals user id. |
 | `user` → `bookings` | `bookings.userId` (string) | Application | Passenger history query key; staff queries are unscoped. |
+| `user` → `trains` | `trains.createdBy` (string) | Application | Creator is derived from the session; Operator management is owner-scoped. |
 | `trains` → `bookings` | `bookings.trainId` (ObjectId) | Application | Booking stores its own fare snapshot via `totalPaid`. |
 | `bookings` → `payments` | `payments.bookingId` (ObjectId) | Application | Single direction is sufficient; no back-reference on bookings. |
 | Callback → `bookings` | `bookings.providerTransactionId` (string) | Application | Correlation key only. The payment record is created only when success is recorded. |

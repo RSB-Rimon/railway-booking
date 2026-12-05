@@ -59,6 +59,7 @@ These are technical choices, not resolutions of the product questions above:
 | DB-008 | Use partial unique indexes for fields that only exist in certain states (`bookingReference`). | Preserves uniqueness without inventing a value for unconfirmed bookings. |
 | DB-009 | Use BSON ObjectId for application document ids; use string ids for Better Auth documents (adapter behavior). | Matches MongoDB and Better Auth conventions; reference types are documented explicitly. |
 | DB-010 | No semantic change to any confirmed booking after commit. | Implements booking immutability (BINV-013, NFR-005). |
+| DB-011 | Store the authenticated creator as `trains.createdBy` and index owner-scoped train lists. | Supports Operator ownership checks without adding another collection. |
 
 ---
 

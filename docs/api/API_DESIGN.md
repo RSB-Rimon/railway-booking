@@ -72,6 +72,8 @@ Full URLs in examples therefore look like `GET /api/v1/trains`.
 | Passenger sees only own bookings. | Ownership is derived from the session `userId`, never from a client-supplied user id. |
 | Operator/Admin see all bookings. | Unscoped read, still requiring session and role. |
 | Only Admin manages users and roles. | Admin-only endpoints; role values validated server-side. |
+| Operator train management is owner-scoped. | `createdBy` is set from the session; management reads, updates, and deletes are filtered by that ID. Admin train management is unscoped. Public catalog reads remain public. |
+| A train with booking history cannot be deleted. | Delete checks for any referencing booking and a zero `confirmedCount`; otherwise it returns `409 TRAIN_HAS_BOOKINGS`. |
 | No role may change train capacity, cancel, refund, waitlist, or manually amend bookings. | No such endpoint exists; capacity changes are rejected by `PATCH /trains/{trainId}` validation. |
 | Provider callbacks are not user-authenticated. | Authenticated by verified SSLCommerz hash fields in the request body; no session is used. |
 
@@ -82,11 +84,13 @@ Full URLs in examples therefore look like `GET /api/v1/trains`.
 | `GET /trains` | Yes | Yes | Yes | Yes | No |
 | `GET /trains/{trainId}` | Yes | Yes | Yes | Yes | No |
 | `GET /trains/{trainId}/availability` | Yes | Yes | Yes | Yes | No |
+| `GET /trains/manage` | No | No | Own only | All | No |
 | `POST /bookings` | No | Yes | No | No | No |
 | `GET /bookings` | No | Own only | All | All | No |
 | `GET /bookings/{bookingId}` | No | Own only | Any | Any | No |
 | `POST /trains` | No | No | Yes | Yes | No |
-| `PATCH /trains/{trainId}` | No | No | Yes | Yes | No |
+| `PATCH /trains/{trainId}` | No | No | Own only | Any | No |
+| `DELETE /trains/{trainId}` | No | No | Own, without booking history | Any, without booking history | No |
 | `POST /admin/users` | No | No | No | Yes | No |
 | `PATCH /admin/users/{userId}/role` | No | No | No | Yes | No |
 | `POST /payments/sslcommerz/ipn` | No | No | No | No | Verified provider |
@@ -170,6 +174,7 @@ All errors use one envelope:
 | 409 | `QUANTITY_EXCEEDS_AVAILABILITY` | Quantity exceeds currently displayed remaining seats. |
 | 409 | `BOOKING_NOT_PENDING` | Booking is already in a terminal state. |
 | 409 | `CHECKOUT_ALREADY_STARTED` | Checkout initiation replayed with conflicting data. |
+| 409 | `TRAIN_HAS_BOOKINGS` | Train has booking history or confirmed tickets and cannot be deleted. |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | Wrong content type. |
 | 502 | `UPSTREAM_UNAVAILABLE` | SSLCommerz checkout initiation failed. |
 | 500 | `INTERNAL_ERROR` | Unexpected failure; details logged, never echoed verbatim. |
@@ -182,7 +187,7 @@ A route handler maps service outcomes to status codes and error codes; it does n
 
 ### 5.5 Pagination, filtering, and sorting
 
-Applies to `GET /trains` and `GET /bookings`.
+Applies to `GET /trains`, `GET /trains/manage`, and `GET /bookings`.
 
 | Parameter | Type | Default | Max | Notes |
 |---|---|---|---|---|
@@ -208,6 +213,7 @@ Response envelope:
 | Endpoint | Filters | Sort allowlist (default first) | Status |
 |---|---|---|---|
 | `GET /trains` | `origin` (required), `destination` (required), `departureDate` (required) | `departureTime:asc`, `fare:asc`, `createdAt:desc` | Sort fields provisional under AMB-004. |
+| `GET /trains/manage` | None; Operators are scoped to their own `createdBy`, Admins see all | `createdAt:desc` | Requires Operator or Admin session. |
 | `GET /bookings` | `status`, `trainId`, `fromDate`, `toDate`, `userId` (staff only) | `createdAt:desc`, `confirmedAt:desc` | Stable for v1. |
 
 - Offset pagination is used for v1. Cursor pagination may be introduced in a later version without breaking v1.
@@ -317,6 +323,10 @@ The message is generated server-side from the approved constant; it is never rea
 
 ### 6.3 Staff train management — `catalog` module
 
+#### `GET /api/v1/trains/manage`
+
+Return the paginated management list. Operators see only documents whose `createdBy` matches the authenticated session user ID; Admins see all trains. Public `GET /api/v1/trains` and `GET /api/v1/trains/{trainId}` remain catalog reads and are not owner-scoped.
+
 #### `POST /api/v1/trains`
 
 Operator/Admin create a train. Request:
@@ -333,11 +343,15 @@ Operator/Admin create a train. Request:
 }
 ```
 
-`capacity` is not accepted. If supplied, validation rejects it with `403 CAPACITY_CHANGE_FORBIDDEN`. The service sets capacity to 100.
+`capacity`, `confirmedCount`, and `createdBy` are not accepted from clients. Capacity and confirmed count are server-managed; the service sets capacity to 100 and derives `createdBy` from the authenticated session.
 
 #### `PATCH /api/v1/trains/{trainId}`
 
-Operator/Admin update schedule fields and fare only. `capacity` and `confirmedCount` are server-owned; supplying either returns `403 CAPACITY_CHANGE_FORBIDDEN`. At least one allowed field is required. Confirmed bookings are not affected by later train edits because they store their own paid amount and details.
+Operators may update only their own trains; Admins may update any train. Only schedule fields and fare are mutable. `capacity` and `confirmedCount` are server-owned; supplying either returns `403 CAPACITY_CHANGE_FORBIDDEN`. At least one allowed field is required.
+
+#### `DELETE /api/v1/trains/{trainId}`
+
+Operators may delete only their own trains; Admins may delete any train. The operation physically deletes only trains with no referencing booking documents and a zero `confirmedCount`; otherwise it returns `409 TRAIN_HAS_BOOKINGS`. A train created before `createdBy` was introduced is not manageable by an Operator.
 
 ### 6.4 Admin user and role management — `identity` and `admin` modules
 
@@ -492,7 +506,7 @@ sequenceDiagram
 | `GET /trains/{id}/availability` | Availability read | `availability` | `trains` |
 | `POST /bookings` | Booking submission + checkout start | `booking`, `payment` | `bookings` (read `trains`) |
 | `GET /bookings*` | Booking history/detail | `booking` | `bookings` |
-| `POST /trains`, `PATCH /trains/{id}` | Train management | `catalog`, `admin` | `trains` |
+| `GET /trains/manage`, `POST /trains`, `PATCH /trains/{id}`, `DELETE /trains/{id}` | Train management | `catalog`, `admin` | `trains`, `bookings` for delete checks |
 | `POST /admin/users`, `PATCH /admin/users/{id}/role` | User/role management | `identity`, `admin` | `user`, `account` via Better Auth |
 | `POST /payments/sslcommerz/*` | Verified provider notification | `payment`, `availability`, `booking`, `notification` | `payments`, `trains`, `bookings` |
 

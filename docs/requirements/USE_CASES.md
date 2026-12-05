@@ -54,7 +54,7 @@
 | UC-008 | Show Paid-But-Unconfirmed Refund Notice | Passenger | SSLCommerz, Booking and Payment Subsystem, Manual Refund Processor | FR-012, FR-030, FR-031, FR-032 |
 | UC-009 | Send Confirmation Email | Passenger | Email Provider, Booking and Payment Subsystem | FR-017 |
 | UC-010 | View Own Booking History and Detail | Passenger | Booking and Payment Subsystem | FR-004, FR-018, FR-019 |
-| UC-011 | Create and Update Trains | Operator / Admin | Catalog and Availability Subsystem | FR-020, FR-021, FR-022 |
+| UC-011 | Manage Trains | Operator / Admin | Catalog and Availability Subsystem | FR-020, FR-021, FR-022, FR-033, FR-034 |
 | UC-012 | View All Bookings | Operator / Admin | Booking and Payment Subsystem | FR-023 |
 | UC-013 | Create Users and Change Roles | Admin | Authentication and Role Subsystem | FR-024 |
 | UC-014 | Enforce Server-Side Authorization Across Capabilities | Any actor | Authentication and Role Subsystem | FR-004, FR-025 |
@@ -423,39 +423,42 @@
 
 ---
 
-### UC-011 — Create and Update Trains
+### UC-011 — Manage Trains
 
 **Primary actor:** Operator or Admin (ACT-003–004)  
 **Supporting actors:** Catalog and Availability Subsystem (ACT-008)  
 **Preconditions:** The actor is authenticated with `OPERATOR` or `ADMIN` role.  
-**Trigger:** Staff submit a new train or changes to an existing train.
+**Trigger:** Staff list, create, update, or delete a train.
 
 **Main success scenario:**
 
-1. For creation, the staff member provides train name/number, origin, destination, departure time, arrival time, and fare.
-2. The system sets capacity to 100 at creation.
-3. For update, the staff member changes only schedule fields and fare.
-4. The system saves the permitted train data.
-5. Displayed times remain in Bangladesh timezone and fares remain in BDT.
+1. An Operator requests the train management list and receives only trains created by that Operator; an Admin receives all trains.
+2. For creation, staff provide train name, number, origin, destination, departure time, arrival time, and fare.
+3. The system derives `createdBy` from the authenticated session and sets capacity to 100.
+4. Staff may update schedule fields and fare on a train they may manage.
+5. Staff may delete a manageable train only when it has no booking history and no confirmed tickets.
+6. Displayed times remain in Bangladesh timezone and fares remain in BDT.
 
 **Alternative flows:**
 
 - A1 — An Admin performs the same train management action.
-- A2 — Staff review the train list before creating or editing.
+- A2 — An Operator reviews only their own trains before editing or deleting.
 
 **Exception flows:**
 
 - E1 — The request includes a capacity change. The change is rejected; capacity remains 100.
-- E2 — A Passenger attempts to create or update a train. The attempt is denied through UC-014.
+- E2 — A Passenger attempts to use a staff train-management operation. The attempt is denied through UC-014.
 - E3 — Field formatting or validation beyond the approved field set is deferred under AMB-012.
+- E4 — An Operator attempts to update or delete another Operator's train. The request returns not found without revealing the train's existence.
+- E5 — A train with any booking history or a non-zero confirmed count cannot be deleted.
 
 **Postconditions:**
 
-- The train exists or contains the permitted schedule/fare updates.
+- The train exists with its creator recorded, contains permitted schedule/fare updates, or has been deleted when eligible.
 - Capacity is still 100.
 - No booking, confirmed count, or passenger booking record is changed.
 
-**Related requirements:** FR-020, FR-021, FR-022, FR-025, PERM-007, PERM-008, CON-001, CON-003, BINV-001, BINV-017; deferred: AMB-012.
+**Related requirements:** FR-020, FR-021, FR-022, FR-025, FR-033, FR-034, PERM-007, PERM-008, CON-001, CON-003, BINV-001, BINV-017, BINV-027, BINV-028; deferred: AMB-012.
 
 ---
 

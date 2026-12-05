@@ -90,11 +90,11 @@
 
 **Objective:** Let staff maintain trains and let anyone search trains with advisory remaining seats, Bangladesh times and BDT fares.
 
-**In scope:** `trains` model with immutable `capacity: 100` and authoritative `confirmedCount`; staff create/update API; public search/detail/availability reads; derived `remainingSeats`; provisional sort allowlist; search/detail/staff screens SCR-001–003 and SCR-013–016.
+**In scope:** `trains` model with immutable `capacity: 100`, authoritative `confirmedCount`, and session-derived `createdBy`; staff create/list/update/delete API with Operator ownership checks and booking-history deletion protection; public search/detail/availability reads; derived `remainingSeats`; provisional sort allowlist; search/detail/staff screens SCR-001–003 and SCR-013–016.
 
 **Not in scope:** dated-service lifecycle until `PLAN-D-01` is resolved; stations collection; stops/segments/coaches/seats; capacity editing; availability cache; final search validation/empty-state product rules (AMB-004 deferred).
 
-**Requirements addressed:** FR-003, FR-005–FR-008, FR-020–FR-022; NFR-003/NFR-004/NFR-008; PERM-001/PERM-007/PERM-008; BINV-001/BINV-006/BINV-017; CON-001/CON-003/CON-006/CON-007; AC-UC-003/004/011/012 series.
+**Requirements addressed:** FR-003, FR-005–FR-008, FR-020–FR-022, FR-033–FR-034; NFR-003/NFR-004/NFR-008; PERM-001/PERM-007/PERM-008; BINV-001/BINV-006/BINV-017/BINV-027/BINV-028; CON-001/CON-003/CON-006/CON-007; AC-UC-003/004/011/012 series.
 
 **Use cases:** UC-003, UC-004, UC-011, UC-012 (read portion).
 

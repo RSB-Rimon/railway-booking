@@ -26,7 +26,7 @@ tags:
   - name: Bookings
     description: Booking submission and history (booking and payment modules)
   - name: TrainManagement
-    description: Staff train creation and updates (catalog module)
+    description: Staff train creation, owner-scoped management, updates, and deletion (catalog module)
   - name: Admin
     description: Admin user and role management (identity and admin modules)
   - name: ProviderNotifications
@@ -74,8 +74,9 @@ paths:
       operationId: createTrain
       summary: Create a train (Operator or Admin)
       description: |
-        Capacity is fixed at 100 by the server. Supplying `capacity` is rejected
-        with `403 CAPACITY_CHANGE_FORBIDDEN`. No role may change capacity.
+        The server sets `createdBy` from the session and capacity to 100.
+        Supplying `capacity` or `confirmedCount` is rejected with
+        `403 CAPACITY_CHANGE_FORBIDDEN`.
       x-module: catalog
       requestBody:
         required: true
@@ -92,7 +93,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TrainDetail'
+                $ref: '#/components/schemas/ManagedTrain'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -101,6 +102,35 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /trains/manage:
+    get:
+      tags: [TrainManagement]
+      operationId: listManagedTrains
+      summary: List trains available to the authenticated staff member
+      description: Operators see only trains created by their session user ID; Admins see all trains.
+      x-module: catalog
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Paginated train management list
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedManagedTrainResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           $ref: '#/components/responses/InternalError'
 
@@ -134,6 +164,7 @@ paths:
       operationId: updateTrain
       summary: Update train schedule fields and fare (Operator or Admin)
       description: |
+        Operators may update only their own trains; Admins may update any train.
         Only `name`, `number`, `origin`, `destination`, `departureTime`,
         `arrivalTime`, and `fare` may be changed. Supplying `capacity` or
         `confirmedCount` is rejected with `403 CAPACITY_CHANGE_FORBIDDEN`.
@@ -155,7 +186,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TrainDetail'
+                $ref: '#/components/schemas/ManagedTrain'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -166,6 +197,33 @@ paths:
           $ref: '#/components/responses/NotFound'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags: [TrainManagement]
+      operationId: deleteTrain
+      summary: Delete a train with no booking history
+      description: Operators may delete their own trains; Admins may delete any train. Trains referenced by bookings cannot be deleted.
+      x-module: catalog
+      parameters:
+        - $ref: '#/components/parameters/TrainId'
+      responses:
+        '204':
+          description: Train deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Train has booking history
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '500':
           $ref: '#/components/responses/InternalError'
 
@@ -785,6 +843,7 @@ components:
                 - QUANTITY_EXCEEDS_AVAILABILITY
                 - BOOKING_NOT_PENDING
                 - CHECKOUT_ALREADY_STARTED
+                - TRAIN_HAS_BOOKINGS
                 - UNSUPPORTED_MEDIA_TYPE
                 - UPSTREAM_UNAVAILABLE
                 - INTERNAL_ERROR
@@ -1025,6 +1084,26 @@ components:
             $ref: '#/components/schemas/TrainSummary'
         pagination:
           $ref: '#/components/schemas/Pagination'
+    ManagedTrain:
+      allOf:
+        - $ref: '#/components/schemas/TrainDetail'
+        - type: object
+          required: [createdBy]
+          properties:
+            createdBy:
+              type: string
+              nullable: true
+              description: Authenticated creator ID; null only for older records created before ownership tracking.
+    PaginatedManagedTrainResponse:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ManagedTrain'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
     PaginatedBookingResponse:
       type: object
       required: [data, pagination]
@@ -1072,6 +1151,10 @@ components:
           maximum: 100
           readOnly: true
           description: Server-owned counter. Supplying it in a request returns 403 CAPACITY_CHANGE_FORBIDDEN.
+        createdBy:
+          type: string
+          readOnly: true
+          description: Derived from the authenticated session; never accepted from the client.
     UpdateTrainRequest:
       type: object
       minProperties: 1
@@ -1107,6 +1190,10 @@ components:
           maximum: 100
           readOnly: true
           description: Server-owned counter. Supplying it in a request returns 403 CAPACITY_CHANGE_FORBIDDEN.
+        createdBy:
+          type: string
+          readOnly: true
+          description: Derived from the authenticated session; never accepted from the client.
     CreateAdminUserRequest:
       type: object
       required: [name, email, password, role]

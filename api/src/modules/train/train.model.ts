@@ -1,6 +1,4 @@
-import { ObjectId } from "mongodb";
-import { db } from "../../config/db.ts";
-
+import type { ObjectId } from "mongodb";
 
 export interface IMoney {
   amountMinor: number;
@@ -8,7 +6,7 @@ export interface IMoney {
 }
 
 export interface ITrain {
-  _id: string;
+  _id: ObjectId | string;
   name: string;
   number: string;
   origin: string;
@@ -19,8 +17,27 @@ export interface ITrain {
   fare: IMoney;
   capacity: 100;
   confirmedCount: number;
-  createdAt: string
-  updatedAt: string;
-};
+  createdBy?: string;
+  createdAt: Date | string;
+  updatedAt: Date | string;
+}
 
-export const trainCollection =db.collection<ITrain>("trains");
+export type TrainEditableFields = Pick<
+  ITrain,
+  | "name"
+  | "number"
+  | "origin"
+  | "destination"
+  | "departureTime"
+  | "arrivalTime"
+  | "fare"
+>;
+
+export type NewTrain = Omit<
+  ITrain,
+  "_id" | "createdBy" | "createdAt" | "updatedAt"
+> & {
+  createdBy: string;
+  createdAt: Date;
+  updatedAt: Date;
+};

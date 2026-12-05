@@ -41,8 +41,8 @@
 | T-008 | Server-side permission enforcement layer | E-02 | P0 | L (5) | T-003, T-006 | M2 |
 | T-009 | Admin user and role management | E-02 | P1 | M (3) | T-006, T-008 | M2 |
 | T-010 | Initial Admin bootstrap runbook | E-02 | P0 | S (2) | T-006 | M2 |
-| T-011 | Train persistence model and capacity invariant | E-03 | P0 | M (3) | T-004 | M2 |
-| T-012 | Staff train management API | E-03 | P1 | M (3) | T-003, T-008, T-011 | M2 |
+| T-011 | Train persistence model, creator ownership, and capacity invariant | E-03 | P0 | M (3) | T-004 | M2 |
+| T-012 | Owner-scoped staff train management API | E-03 | P1 | M (3) | T-003, T-008, T-011 | M2 |
 | T-013 | Public train search and detail API | E-03 | P0 | L (5) | T-003, T-004, T-008, T-011 | M2 |
 | T-014 | Advisory availability read API | E-03 | P0 | S (2) | T-011, T-013 | M2 |
 | T-015 | Public search and train detail screens | E-03 | P0 | M (3) | T-003, T-013 | M2 |
@@ -184,22 +184,22 @@
 - **Definition of Done:** Ops owner can create exactly one initial Admin without expanding public capabilities; runbook is a release gate condition; no bootstrap API exists.
 - **Estimation assumptions:** Operations team can execute a controlled server-side procedure; audit of bootstrap is out of scope under AMB-011.
 
-### T-011 — Train persistence model and capacity invariant
+### T-011 — Train persistence model, ownership, and capacity invariant
 - **Epic / priority / effort:** E-03 / P0 / M (3).
-- **Description and scope:** Implement `trains` repository with `capacity: 100` immutable, `confirmedCount` 0..100, Asia/Dhaka timezone constant, BDT Money, schedule and route scalars; validator enforcement.
-- **Related requirements / UCs / ACs:** FR-006–FR-008, FR-020–FR-022; NFR-001/NFR-003/NFR-004; BINV-001/BINV-002/BINV-017; CON-001/CON-003/CON-006/CON-007; AC-UC-003-03, AC-UC-003-04, AC-UC-011-01–03, AC-UC-011-05.
+- **Description and scope:** Implement `trains` repository with session-derived immutable `createdBy`, `capacity: 100`, `confirmedCount` 0..100, Asia/Dhaka timezone constant, BDT Money, schedule and route scalars; owner-list index and validator enforcement.
+- **Related requirements / UCs / ACs:** FR-006–FR-008, FR-020–FR-022, FR-033–FR-034; NFR-001/NFR-003/NFR-004; BINV-001/BINV-002/BINV-017/BINV-027/BINV-028; CON-001/CON-003/CON-006/CON-007; AC-UC-003-03, AC-UC-003-04, AC-UC-011-01–03, AC-UC-011-05–09.
 - **Dependencies:** T-004.
 - **Expected deliverables:** Train repository, validator integration, capacity guard verification.
 - **Definition of Done:** Creation always sets `capacity: 100`; no update path writes `capacity` or `confirmedCount`; validator rejects out-of-range counts and non-BDT currency.
 - **Estimation assumptions:** No service-date field until `PLAN-D-01` is resolved (PLAN-A-04).
 
-### T-012 — Staff train management API
+### T-012 — Owner-scoped staff train management API
 - **Epic / priority / effort:** E-03 / P1 / M (3).
-- **Description and scope:** Implement `POST /api/v1/trains` and `PATCH /api/v1/trains/{trainId}` with strict Zod bodies, capacity/ confirmedCount rejection (`403 CAPACITY_CHANGE_FORBIDDEN`), staff role guard, and booking snapshot preservation.
-- **Related requirements / UCs / ACs:** FR-020–FR-022, FR-025; PERM-007/PERM-008; CON-001/CON-003; UC-011; AC-UC-011-01–05, AC-UC-014-04, AC-UC-012-03 (no booking mutation).
+- **Description and scope:** Implement `GET /api/v1/trains/manage`, `POST /api/v1/trains`, `PATCH /api/v1/trains/{trainId}`, and `DELETE /api/v1/trains/{trainId}` with strict request bodies, session-derived creator ownership, capacity/confirmedCount rejection (`403 CAPACITY_CHANGE_FORBIDDEN`), staff role guard, and booking-history deletion protection.
+- **Related requirements / UCs / ACs:** FR-020–FR-022, FR-025, FR-033–FR-034; PERM-007/PERM-008; CON-001/CON-003; UC-011; AC-UC-011-01–09, AC-UC-014-04, AC-UC-012-03 (no booking mutation).
 - **Dependencies:** T-003, T-008, T-011.
-- **Expected deliverables:** Two endpoint handlers, service, error mapping, tests.
-- **Definition of Done:** Only Operator/Admin can create/update; capacity change rejected; later fare/schedule edits do not rewrite confirmed bookings; no refund/cancel/seat fields accepted.
+- **Expected deliverables:** Four endpoint handlers, application service, domain validation, repository, ownership and deletion tests, error mapping.
+- **Definition of Done:** Operator list/update/delete is owner-scoped; Admin can manage all trains; deletion is rejected when booking history exists; capacity change rejected; no client-supplied creator is accepted.
 - **Estimation assumptions:** Field formatting rules deferred (AMB-012) — minimal structural validation only.
 
 ### T-013 — Public train search and detail API
@@ -231,8 +231,8 @@
 
 ### T-016 — Staff screens and role management UI
 - **Epic / priority / effort:** E-03 / P1 / L (5).
-- **Description and scope:** Implement SCR-013–SCR-017: staff landing, train list, train create/edit with fixed capacity display, booking administration (read-only) and Admin user/role management.
-- **Related requirements / UCs / ACs:** FR-020–FR-025, FR-028; PERM-006/PERM-007/PERM-009/PERM-010; UC-011–UC-013; AC-UC-011-01–05, AC-UC-012-01–03, AC-UC-013-01–04; SCR-013–017.
+- **Description and scope:** Implement SCR-013–SCR-017: staff landing, owner-scoped train list, train create/edit/delete with fixed capacity display, booking administration (read-only) and Admin user/role management.
+- **Related requirements / UCs / ACs:** FR-020–FR-025, FR-028, FR-033–FR-034; PERM-006/PERM-007/PERM-009/PERM-010; UC-011–UC-013; AC-UC-011-01–09, AC-UC-012-01–03, AC-UC-013-01–04; SCR-013–017.
 - **Dependencies:** T-009, T-012, T-015.
 - **Expected deliverables:** Staff screens, role-based navigation, read-only booking view, admin user/role forms.
 - **Definition of Done:** Passenger cannot reach staff areas; Operator cannot reach user/role management; no edit/cancel/refund/create-booking action exists in booking administration; capacity shown as fixed 100.
@@ -375,8 +375,8 @@
 
 ### T-030 — Unit and domain invariant tests
 - **Epic / priority / effort:** E-07 / P1 / M (3).
-- **Description and scope:** Test BINV-001–BINV-026 logic: capacity fixed, quantity range, name count, no per-person limit, advisory availability, money/timezone rules, status transitions, reference presence, immutability and exclusion guards.
-- **Related requirements / UCs / ACs:** FR-001–FR-032 (logic level); NFR-001–NFR-010; BINV-001–BINV-026; AC-UC-003-03/04, AC-UC-004-02, AC-UC-005-02/03/04, AC-UC-009-03, AC-UC-011-05.
+- **Description and scope:** Test BINV-001–BINV-028 logic: fixed capacity, operator train ownership, deletion protection, booking rules, money/timezone rules, lifecycle invariants, and exclusion guards.
+- **Related requirements / UCs / ACs:** FR-001–FR-034 (logic level); NFR-001–NFR-010; BINV-001–BINV-028; AC-UC-003-03/04, AC-UC-004-02, AC-UC-005-02/03/04, AC-UC-009-03, AC-UC-011-05–09.
 - **Dependencies:** T-011, T-017, T-029.
 - **Expected deliverables:** Unit test suite and coverage report.
 - **Definition of Done:** All executable invariants have passing tests; no test asserts behavior for deferred items; coverage report attached to M4 gate.
@@ -417,8 +417,8 @@
 
 ### T-034 — Security verification
 - **Epic / priority / effort:** E-07 / P1 / M (3).
-- **Description and scope:** Direct API attempts for every restricted capability, client role/ownership tampering, mass-assignment attempts (`role`, `status`, `capacity`, `confirmedCount`, `bookingReference`), secret/PII log review and dependency audit.
-- **Related requirements / UCs / ACs:** FR-025; NFR-002/NFR-005/NFR-007; PERM-001–PERM-013; CON-014 (implicit in no card data); AC-UC-010-03, AC-UC-011-03/04, AC-UC-012-02, AC-UC-013-03, AC-UC-014-01–04; ADR-0009.
+- **Description and scope:** Direct API attempts for every restricted capability, client role/ownership tampering, train owner-field mass assignment, capacity/confirmedCount tampering, secret/PII log review, and dependency audit.
+- **Related requirements / UCs / ACs:** FR-025, FR-033–FR-034; NFR-002/NFR-005/NFR-007; PERM-001–PERM-013; CON-014 (implicit in no card data); AC-UC-010-03, AC-UC-011-03/04/06–08, AC-UC-012-02, AC-UC-013-03, AC-UC-014-01–04; ADR-0009.
 - **Dependencies:** T-005, T-008, T-025, T-029.
 - **Expected deliverables:** Security test report, findings list, remediation evidence.
 - **Definition of Done:** Every unauthorized attempt denied with no restricted data; no client-supplied authority accepted; no secret/card/PII leakage; high-severity findings resolved or explicitly accepted by product owner.
@@ -682,6 +682,10 @@ Each AC is mapped to implementation tasks and its verification task. `T-032` is 
 | AC-UC-011-03 | T-011, T-012, T-016 / T-031, T-034, T-032 |
 | AC-UC-011-04 | T-008, T-012 / T-031, T-034 |
 | AC-UC-011-05 | T-011, T-012, T-016 / T-030, T-032 |
+| AC-UC-011-06 | T-011, T-012, T-016 / T-030, T-031, T-034 |
+| AC-UC-011-07 | T-008, T-012 / T-031, T-034 |
+| AC-UC-011-08 | T-011, T-012 / T-030, T-031, T-034 |
+| AC-UC-011-09 | T-011, T-012, T-016 / T-030, T-032 |
 | AC-UC-012-01 | T-008, T-016, T-021 / T-032 |
 | AC-UC-012-02 | T-008, T-021 / T-031, T-034 |
 | AC-UC-012-03 | T-016, T-021 / T-037, T-032 |

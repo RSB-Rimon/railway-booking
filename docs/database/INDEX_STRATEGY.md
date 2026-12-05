@@ -53,6 +53,7 @@ Notes:
 |---|---|---|---|
 | `{ _id: 1 }` | Unique (default) | All train lookups and the atomic capacity update | Built automatically by MongoDB. |
 | `{ origin: 1, destination: 1, departureTime: 1 }` | Non-unique compound | Public train search (FR-005, FR-006) and time-ordered display | Supports equality on origin+destination and ordered/scanned departure time. When DAMB-001 is resolved and a service date is introduced, this should become `{ origin: 1, destination: 1, serviceDate: 1, departureTime: 1 }`. |
+| `{ createdBy: 1, createdAt: -1 }` | Non-unique compound | Operator's own train management list (FR-033) | `createdBy` comes from the authenticated session; Admin queries remain unscoped. |
 
 Rationale for not indexing other train fields: `capacity` and `confirmedCount` are accessed only through `_id`; `name`, `number`, `fare`, and timestamps are not query predicates in MVP.
 
@@ -90,7 +91,8 @@ session   : token (unique), userId                  [Better Auth]
 account   : userId                                  [Better Auth]
 verification : identifier                           [Better Auth]
 
-trains    : _id (unique), (origin, destination, departureTime)
+trains    : _id (unique), (origin, destination, departureTime),
+            (createdBy, createdAt desc)
 bookings  : _id (unique), providerTransactionId (unique),
             (userId, createdAt desc), (trainId, status),
             (status, createdAt desc), (createdAt desc),
