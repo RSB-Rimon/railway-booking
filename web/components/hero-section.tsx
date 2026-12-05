@@ -1,7 +1,8 @@
 "use client"
 
 import Image from "next/image"
-import { useState, type FormEvent } from "react"
+import Link from "next/link"
+import { useState } from "react"
 import {
   ArrowLeftRight,
   CalendarDays,
@@ -18,17 +19,10 @@ export default function HeroSection() {
   const [from, setFrom] = useState("")
   const [to, setTo] = useState("")
   const [passengers, setPassengers] = useState("1")
-  const [searchReady, setSearchReady] = useState(false)
 
   function swapStations() {
     setFrom(to)
     setTo(from)
-    setSearchReady(false)
-  }
-
-  function submitSearch(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setSearchReady(true)
   }
 
   return (
@@ -99,19 +93,15 @@ export default function HeroSection() {
             booking
           </p>
         </div>
-        <form className="rb-booking-form" onSubmit={submitSearch}>
+        <div className="rb-booking-form">
           <div className="rb-route-fields">
             <label className="rb-booking-field rb-station-field">
               <span className="rb-field-label">From</span>
               <input
                 autoComplete="address-level2"
                 name="from"
-                onChange={(event) => {
-                  setFrom(event.target.value)
-                  setSearchReady(false)
-                }}
+                onChange={(event) => setFrom(event.target.value)}
                 placeholder="Departure station"
-                required
                 value={from}
               />
             </label>
@@ -130,12 +120,8 @@ export default function HeroSection() {
               <input
                 autoComplete="address-level2"
                 name="to"
-                onChange={(event) => {
-                  setTo(event.target.value)
-                  setSearchReady(false)
-                }}
+                onChange={(event) => setTo(event.target.value)}
                 placeholder="Destination station"
-                required
                 value={to}
               />
             </label>
@@ -147,9 +133,7 @@ export default function HeroSection() {
               <CalendarDays size={18} aria-hidden="true" />
               <input
                 name="journeyDate"
-                onChange={() => setSearchReady(false)}
                 type="date"
-                required
               />
             </span>
           </label>
@@ -160,10 +144,7 @@ export default function HeroSection() {
               <UsersRound size={18} aria-hidden="true" />
               <select
                 name="passengers"
-                onChange={(event) => {
-                  setPassengers(event.target.value)
-                  setSearchReady(false)
-                }}
+                onChange={(event) => setPassengers(event.target.value)}
                 value={passengers}
               >
                 <option value="1">1 passenger</option>
@@ -175,16 +156,11 @@ export default function HeroSection() {
             </span>
           </label>
 
-          <button className="rb-search-button" type="submit">
+          <Link className="rb-search-button" href="/search">
             <Search size={18} strokeWidth={2} aria-hidden="true" />
             <span>Search trains</span>
-          </button>
-        </form>
-        <p className="rb-search-feedback" aria-live="polite">
-          {searchReady
-            ? "Your search details are ready. Live results are not connected in this preview."
-            : ""}
-        </p>
+          </Link>
+        </div>
       </div>
     </section>
   )

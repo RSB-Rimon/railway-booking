@@ -18,10 +18,12 @@ export default function Navbar({
   isSignupPage = false,
   isLoginPage = false,
   isDashboardPage = false,
+  isSearchPage = false,
 }: {
   isSignupPage?: boolean
   isLoginPage?: boolean
   isDashboardPage?: boolean
+  isSearchPage?: boolean
 }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
@@ -31,7 +33,8 @@ export default function Navbar({
   const user = session?.user
   const userRole = user && "role" in user ? user.role : undefined
   const canAccessDashboard = isStaffRole(userRole)
-  const isNestedPage = isSignupPage || isLoginPage || isDashboardPage
+  const isNestedPage =
+    isSignupPage || isLoginPage || isDashboardPage || isSearchPage
 
   function closeMenu() {
     setMenuOpen(false)
