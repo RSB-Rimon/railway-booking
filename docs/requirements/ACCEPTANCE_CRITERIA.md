@@ -60,6 +60,7 @@ passenger count remain in the form but do not filter results.
 | AC-UC-004-03 | A Guest is reviewing train details. | The Guest chooses to continue to booking. | Authentication is required before booking can continue and no booking is created for the Guest. | FR-004, PERM-002, PERM-004 |
 | AC-UC-004-04 | An authenticated Passenger continues from train details. | The Passenger selects the train for booking. | Exactly one selected train is carried into booking; no coach, seat, seat class, intermediate stop, journey segment, or connecting journey is selected. | FR-027, DCON-001–DCON-005 |
 | AC-UC-004-05 | A train result has been selected. | The details screen is shown. | No seat-number field, seat-class field, coach field, or seat map is displayed. | FR-027, CON-004 |
+| AC-UC-004-06 | Train results are displayed. | The actor selects one train. | Exactly that train is visibly selected and the search criteria are retained; selecting it does not reserve a seat or create a booking. | FR-006, BINV-006 |
 
 ---
 

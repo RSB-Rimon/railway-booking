@@ -1,5 +1,6 @@
 import Navbar from "@/components/navbar"
 import TrainSearchForm from "@/components/train-search-form"
+import Link from "next/link"
 import { trainFare } from "@/lib/train-management"
 import { searchTrainCatalog } from "@/lib/train-catalog"
 
@@ -8,6 +9,7 @@ type SearchParams = {
   to?: string | string[]
   journeyDate?: string | string[]
   passengers?: string | string[]
+  trainId?: string | string[]
 }
 
 function firstValue(value: string | string[] | undefined) {
@@ -38,7 +40,12 @@ export default async function DetailedTrainSearchPage({
   const from = firstValue(query.from).trim()
   const to = firstValue(query.to).trim()
   const passengers = firstValue(query.passengers)
+  const selectedTrainId = firstValue(query.trainId)
   const catalog = await searchTrainCatalog(from, to)
+  const selectedTrain =
+    catalog.kind === "loaded"
+      ? catalog.trains.find((train) => train.id === selectedTrainId)
+      : undefined
 
   return (
     <div className="rb-page">
@@ -77,9 +84,18 @@ export default async function DetailedTrainSearchPage({
                 Journey date and passenger count are not used to filter trains
                 yet.
               </p>
+              {selectedTrain ? (
+                <p className="rb-search-selected-notice" role="status">
+                  Selected: {selectedTrain.name} (Train {selectedTrain.number}).
+                  This does not reserve a seat or start a booking.
+                </p>
+              ) : null}
               <div className="rb-search-trains">
                 {catalog.trains.map((train) => (
-                  <article className="rb-search-train" key={train.id}>
+                  <article
+                    className={`rb-search-train${train.id === selectedTrainId ? " is-selected" : ""}`}
+                    key={train.id}
+                  >
                     <header className="rb-search-train-heading">
                       <div>
                         <h2>{train.name}</h2>
@@ -109,6 +125,23 @@ export default async function DetailedTrainSearchPage({
                       {train.remainingSeats} remaining · Availability is
                       advisory. Times are in Bangladesh time.
                     </p>
+                    <Link
+                      aria-current={
+                        train.id === selectedTrainId ? "true" : undefined
+                      }
+                      className="rb-search-select-train"
+                      href={buildTrainSelectionHref({
+                        from,
+                        to,
+                        journeyDate: validDate(firstValue(query.journeyDate)),
+                        passengers: validPassengers(passengers),
+                        trainId: train.id,
+                      })}
+                    >
+                      {train.id === selectedTrainId
+                        ? "Selected train"
+                        : "Select this train"}
+                    </Link>
                   </article>
                 ))}
               </div>
@@ -122,4 +155,27 @@ export default async function DetailedTrainSearchPage({
       </main>
     </div>
   )
+}
+
+function buildTrainSelectionHref({
+  from,
+  to,
+  journeyDate,
+  passengers,
+  trainId,
+}: {
+  from: string
+  to: string
+  journeyDate: string
+  passengers: string
+  trainId: string
+}) {
+  const params = new URLSearchParams({
+    from,
+    to,
+    journeyDate,
+    passengers,
+    trainId,
+  })
+  return `/search?${params.toString()}`
 }

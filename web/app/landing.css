@@ -388,6 +388,24 @@
   border-bottom: 1px solid var(--rb-line);
 }
 
+.rb-search-train.is-selected {
+  padding-right: 14px;
+  padding-left: 14px;
+  border: 1px solid var(--rb-forest);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.rb-search-selected-notice {
+  margin: 14px 0 0;
+  padding: 11px 13px;
+  border-left: 3px solid var(--rb-forest);
+  background: var(--rb-mint);
+  color: var(--rb-ink);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .rb-search-train-heading {
   display: flex;
   align-items: flex-start;
@@ -456,6 +474,28 @@
   margin: 13px 0 0;
   color: var(--rb-muted);
   font-size: 10px;
+}
+
+.rb-search-select-train {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 13px;
+  padding: 0 14px;
+  border: 1px solid var(--rb-forest);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--rb-forest);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.rb-search-select-train:hover,
+.rb-search-train.is-selected .rb-search-select-train {
+  background: var(--rb-forest);
+  color: #fff;
 }
 
 .rb-booking-top {
