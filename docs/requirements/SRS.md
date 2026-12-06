@@ -71,10 +71,12 @@
 
 ### 3.2 Train search and discovery
 
-Initial search increment: submitting the form loads the complete public train catalog
-without applying the entered route or date filters, and displays the total train
-count. Filtered results and per-train result details remain the target behavior for
-a later increment.
+Initial search increment: submitting the form filters the public train catalog by
+any provided origin and destination fragments and displays the matching train
+count. An omitted route field adds no filter; omitting both loads the full catalog.
+Journey date and passenger count are retained in the form but are not applied as
+filters; date-specific matching remains later work. Matching trains display the
+fields required by FR-006 through FR-008.
 
 | ID | Requirement |
 |---|---|
@@ -221,13 +223,15 @@ a later increment.
 
 ### US-001 — Search trains
 
-The initial increment displays the total count from the unfiltered catalog.
-Criteria-based results and per-train details in AC-US-001-02 through AC-US-001-04
-remain deferred.
+The initial increment filters by any provided origin and destination and displays
+the matching train count. Omitted route fields add no filter; omitting both loads
+the full catalog. Journey date and passenger count are not applied as filters.
+Each matching train displays the fields required by AC-US-001-02 through
+AC-US-001-04.
 
 | AC ID | Acceptance criterion | Linked requirements |
 |---|---|---|
-| AC-US-001-01 | Given a Guest submits the search form, the system loads the complete public catalog without applying route or date filters and displays its total train count without login. | FR-003, FR-005 |
+| AC-US-001-01 | Given a Guest submits optional origin and destination fragments, the system loads trains matching every provided fragment and displays their count without login; if both are omitted, it loads the full catalog. Journey date and passenger count are not applied as filters in this increment. | FR-003, FR-005 |
 | AC-US-001-02 | Each displayed train includes required train fields and remaining seats. | FR-006 |
 | AC-US-001-03 | Displayed train times are in Bangladesh timezone. | FR-007 |
 | AC-US-001-04 | Displayed fares are in BDT. | FR-008 |

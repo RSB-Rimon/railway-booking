@@ -10,7 +10,10 @@ import {
   updateTrain,
 } from "../../application/manage-trains.ts";
 import { auth } from "../identity/auth.ts";
-import type { TrainActor } from "./train.domain.ts";
+import {
+  parseTrainSearchCriteria,
+  type TrainActor,
+} from "./train.domain.ts";
 
 interface TrainParams {
   trainId: string;
@@ -80,11 +83,23 @@ function parsePageNumber(value: unknown, fallback: number, maximum?: number) {
   return number;
 }
 
-async function getAllTrains(_request: Request, response: Response) {
+async function getCatalogTrains(request: Request, response: Response) {
   const requestId = `req_${randomUUID()}`;
 
   try {
-    const trains = await listCatalogTrains();
+    const parsedCriteria = parseTrainSearchCriteria(request.query);
+    if (parsedCriteria.kind !== "valid") {
+      sendError(
+        response,
+        requestId,
+        400,
+        "VALIDATION_ERROR",
+        "Provide non-empty origin and destination values.",
+      );
+      return;
+    }
+
+    const trains = await listCatalogTrains(parsedCriteria.value);
     response.setHeader("X-Request-Id", requestId).json({
       data: trains.map((train) => ({
         id: train._id.toString(),
@@ -320,7 +335,7 @@ async function removeTrain(request: Request<TrainParams>, response: Response) {
 }
 
 export default {
-  getAllTrains,
+  getCatalogTrains,
   getManagedTrains,
   postTrain,
   patchTrain,

@@ -39,30 +39,29 @@ paths:
   /trains:
     get:
       tags: [Catalog]
-      operationId: searchTrains
-      summary: Search trains by origin, destination, and departure date
+      operationId: listTrainCatalog
+      summary: Search trains by origin and destination
       description: |
-        Returns matching trains with advisory remaining seats. Departure-date
-        matching semantics are deferred under AMB-004; no reservation is created.
+        Returns train data whose origin and destination contain the query
+        fragments, without case sensitivity. Either parameter may be omitted;
+        omitting both returns the full catalog.
+        Journey date and passenger count are not applied as filters in this
+        increment. Remaining seats are advisory; no reservation is created.
       security: []
       x-module: catalog
       parameters:
         - $ref: '#/components/parameters/Origin'
         - $ref: '#/components/parameters/Destination'
-        - $ref: '#/components/parameters/DepartureDate'
-        - $ref: '#/components/parameters/Page'
-        - $ref: '#/components/parameters/PageSize'
-        - $ref: '#/components/parameters/SortTrains'
       responses:
         '200':
-          description: Paginated train summaries
+          description: Train data matching the requested route
           headers:
             X-Request-Id:
               $ref: '#/components/headers/XRequestId'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PaginatedTrainResponse'
+                $ref: '#/components/schemas/TrainCatalogResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '415':
@@ -589,8 +588,8 @@ components:
     Origin:
       name: origin
       in: query
-      required: true
-      description: Origin station reference. Exact format is deferred under AMB-012.
+      required: false
+      description: Optional case-insensitive substring of the origin station name. Omit to include all origins.
       schema:
         type: string
         minLength: 1
@@ -598,21 +597,12 @@ components:
     Destination:
       name: destination
       in: query
-      required: true
-      description: Destination station reference. Exact format is deferred under AMB-012.
+      required: false
+      description: Optional case-insensitive substring of the destination station name. Omit to include all destinations.
       schema:
         type: string
         minLength: 1
       example: Chattogram
-    DepartureDate:
-      name: departureDate
-      in: query
-      required: true
-      description: Departure date interpreted in Asia/Dhaka. Matching semantics are deferred under AMB-004.
-      schema:
-        type: string
-        format: date
-      example: '2026-12-05'
     Page:
       name: page
       in: query
@@ -879,7 +869,7 @@ components:
           type: boolean
     TrainBase:
       type: object
-      required: [id, name, number, origin, destination, departureTime, arrivalTime, fare, capacity, remainingSeats]
+      required: [id, name, number, origin, destination, departureTime, arrivalTime, timezone, fare, capacity, remainingSeats]
       properties:
         id:
           type: string
@@ -900,6 +890,9 @@ components:
           type: string
           description: Local time in Asia/Dhaka.
           example: '17:45'
+        timezone:
+          type: string
+          enum: [Asia/Dhaka]
         fare:
           $ref: '#/components/schemas/Money'
         capacity:
@@ -915,6 +908,7 @@ components:
       allOf:
         - $ref: '#/components/schemas/TrainBase'
         - type: object
+          required: [advisory]
           properties:
             advisory:
               type: boolean
@@ -1074,16 +1068,14 @@ components:
           $ref: '#/components/schemas/Booking'
         checkout:
           $ref: '#/components/schemas/Checkout'
-    PaginatedTrainResponse:
+    TrainCatalogResponse:
       type: object
-      required: [data, pagination]
+      required: [data]
       properties:
         data:
           type: array
           items:
             $ref: '#/components/schemas/TrainSummary'
-        pagination:
-          $ref: '#/components/schemas/Pagination'
     ManagedTrain:
       allOf:
         - $ref: '#/components/schemas/TrainDetail'

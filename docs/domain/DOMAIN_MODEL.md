@@ -316,7 +316,7 @@ These are domain responsibilities, not technical components.
 
 | ID | Service | Responsibility | SRS/domain basis |
 |---|---|---|---|
-| DSVC-001 | `TrainSearchService` | Match trains using origin, destination, and departure date. Matching semantics are deferred. | FR-005, FR-006, AMB-004 |
+| DSVC-001 | `TrainSearchService` | Match by each supplied case-insensitive origin/destination substring; omitted route fields do not restrict results, and date-specific matching remains deferred. | FR-005, FR-006, AMB-004 |
 | DSVC-002 | `AvailabilityReadService` | Report remaining seats as capacity minus confirmed tickets. | FR-006, FR-009 |
 | DSVC-003 | `PaymentOutcomeService` | Accept provider-reported success as the only defined MVP outcome. Other outcomes are deferred. | FR-014, FR-015, AMB-002 |
 | DSVC-004 | `AvailabilityConfirmationService` | At payment success, atomically evaluate current availability and decide whether the booking can be confirmed. | FR-011, FR-012, NFR-001 |

@@ -5,6 +5,20 @@ export interface TrainActor {
   role: "OPERATOR" | "ADMIN";
 }
 
+export interface TrainSearchCriteria {
+  origin?: string;
+  destination?: string;
+}
+
+export function trainSearchPattern(value: string): RegExp {
+  const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(escaped, "i");
+}
+
+export type TrainSearchCriteriaResult =
+  | { kind: "valid"; value: TrainSearchCriteria }
+  | { kind: "validation-error" };
+
 export type TrainInputResult<T> =
   | { kind: "valid"; value: T }
   | { kind: "validation-error" }
@@ -24,6 +38,40 @@ const editableFieldSet: ReadonlySet<string> = new Set(editableFields);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+export function parseTrainSearchCriteria(
+  value: unknown,
+): TrainSearchCriteriaResult {
+  if (!isRecord(value)) {
+    return { kind: "validation-error" };
+  }
+  if (
+    Object.keys(value).some(
+      (key) => key !== "origin" && key !== "destination",
+    )
+  ) {
+    return { kind: "validation-error" };
+  }
+
+  const criteria: TrainSearchCriteria = {};
+
+  for (const field of ["origin", "destination"] as const) {
+    const rawValue = value[field];
+    if (rawValue === undefined) {
+      continue;
+    }
+    if (typeof rawValue !== "string") {
+      return { kind: "validation-error" };
+    }
+
+    const normalizedValue = rawValue.trim();
+    if (normalizedValue) {
+      criteria[field] = normalizedValue;
+    }
+  }
+
+  return { kind: "valid", value: criteria };
 }
 
 function parseTextFields(

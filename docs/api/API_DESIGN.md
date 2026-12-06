@@ -126,8 +126,8 @@ Unauthorized session requests return `401 UNAUTHENTICATED`; authenticated but in
 - Cross-field rules enforced at the boundary:
   - `quantity` is an integer between 1 and 100.
   - `passengerNames.length === quantity`.
-  - `origin` and `destination` are non-empty strings; identical values are accepted structurally but search-result semantics are deferred under AMB-004.
-  - `departureDate` is `YYYY-MM-DD`, interpreted in Asia/Dhaka.
+  - Train search accepts optional `origin` and `destination` strings. Supplied values are case-insensitive substrings; an omitted value adds no filter, and omitting both returns the full catalog. Identical values remain accepted structurally; zero-result presentation is deferred under AMB-004.
+  - `departureDate`, when accepted by an endpoint, is `YYYY-MM-DD`, interpreted in Asia/Dhaka. It is not a train-catalog filter in this increment.
   - `sort` and filter fields must be on the endpoint allowlist.
 - Business validation (for example, quantity versus current remaining seats) is performed by the application/domain service, not by the route handler. See `BUSINESS_RULES.md` BINV-003 and BINV-005.
 
@@ -212,7 +212,7 @@ Response envelope:
 
 | Endpoint | Filters | Sort allowlist (default first) | Status |
 |---|---|---|---|
-| `GET /trains` | None for the initial catalog-count increment; route/date filtering is deferred. | None | Returns the full public catalog. |
+| `GET /trains` | Optional `origin`, `destination`; case-insensitive substring match for each supplied value. | None | Returns trains matching every supplied route fragment; no values returns the full catalog. |
 | `GET /trains/manage` | None; Operators are scoped to their own `createdBy`, Admins see all | `createdAt:desc` | Requires Operator or Admin session. |
 | `GET /bookings` | `status`, `trainId`, `fromDate`, `toDate`, `userId` (staff only) | `createdAt:desc`, `confirmedAt:desc` | Stable for v1. |
 
@@ -229,13 +229,15 @@ Response envelope:
 
 #### `GET /api/v1/trains`
 
-Initial behavior loads the complete public catalog with no query parameters; the
-search page displays its total count without applying submitted route/date values.
-The current response is `{ "data": [...] }`, with each train including `id`,
-`name`, `number`, `origin`, `destination`, `departureTime`, `arrivalTime`,
+The initial search increment accepts optional `origin` and `destination` query
+parameters and returns trains whose stored route values contain each supplied
+fragment, without case sensitivity. An omitted field adds no filter; omitting
+both returns the full catalog. Journey date and passenger count are not applied
+as filters. The response is `{ "data": [...] }`,
+with each matching train including `id`, `name`, `number`, `origin`,
+`destination`, `departureTime`, `arrivalTime`,
 `timezone`, `fare`, `capacity`, `remainingSeats`, and `advisory`. Requires public
-access; no session. Criteria-based filtering and paginated search results remain
-deferred.
+access; no session. Date-specific matching remains deferred.
 
 #### `GET /api/v1/trains/{trainId}`
 

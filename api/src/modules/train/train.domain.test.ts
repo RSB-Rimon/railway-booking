@@ -4,7 +4,9 @@ import { describe, it } from "node:test";
 import {
   canDeleteTrain,
   parseCreateTrainInput,
+  parseTrainSearchCriteria,
   parseUpdateTrainInput,
+  trainSearchPattern,
   trainOwnerScope,
   toManagedTrain,
 } from "./train.domain.ts";
@@ -44,6 +46,56 @@ describe("train management domain", () => {
       parseCreateTrainInput({ ...validTrain, createdBy: "client-user" }).kind,
       "validation-error",
     );
+  });
+
+  it("trims optional train search route fields", () => {
+    assert.deepEqual(
+      parseTrainSearchCriteria({
+        origin: " Dhaka ",
+        destination: " Chattogram ",
+      }),
+      {
+        kind: "valid",
+        value: { origin: "Dhaka", destination: "Chattogram" },
+      },
+    );
+    assert.deepEqual(parseTrainSearchCriteria({ origin: " Dhaka " }), {
+      kind: "valid",
+      value: { origin: "Dhaka" },
+    });
+    assert.deepEqual(parseTrainSearchCriteria({ destination: " Chattogram " }), {
+      kind: "valid",
+      value: { destination: "Chattogram" },
+    });
+    assert.deepEqual(parseTrainSearchCriteria({}), {
+      kind: "valid",
+      value: {},
+    });
+    assert.deepEqual(parseTrainSearchCriteria({ origin: "", destination: "" }), {
+      kind: "valid",
+      value: {},
+    });
+    assert.equal(
+      parseTrainSearchCriteria({ origin: ["Dhaka"] }).kind,
+      "validation-error",
+    );
+    assert.equal(
+      parseTrainSearchCriteria({
+        origin: "Dhaka",
+        destination: "Chattogram",
+        departureDate: "2026-09-10",
+      }).kind,
+      "validation-error",
+    );
+  });
+
+  it("matches route fragments case-insensitively without treating them as regex", () => {
+    const partialPattern = trainSearchPattern("dha");
+    const literalPattern = trainSearchPattern("dha.*");
+
+    assert.equal(partialPattern.test("Dhaka Express"), true);
+    assert.equal(literalPattern.test("Dha.*ka"), true);
+    assert.equal(literalPattern.test("Dhaka Express"), false);
   });
 
   it("rejects capacity changes and empty partial updates", () => {

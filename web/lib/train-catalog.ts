@@ -1,36 +1,87 @@
 import { apiBaseUrl } from "@/lib/api-config"
 
-interface TrainCatalogResponse {
-  data: { id: string }[]
+export interface PublicTrain {
+  id: string
+  name: string
+  number: string
+  origin: string
+  destination: string
+  departureTime: string
+  arrivalTime: string
+  timezone: "Asia/Dhaka"
+  fare: { amountMinor: number; currency: "BDT" }
+  capacity: 100
+  remainingSeats: number
+  advisory: true
 }
 
-export type TrainCatalogCountResult =
-  | { kind: "loaded"; count: number }
+export type TrainCatalogResult =
+  | { kind: "loaded"; trains: PublicTrain[] }
   | { kind: "error" }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
 }
 
-function isTrainCatalogResponse(
-  value: unknown
-): value is TrainCatalogResponse {
+function isPublicTrain(value: unknown): value is PublicTrain {
+  if (!isRecord(value) || !isRecord(value.fare)) {
+    return false
+  }
+
   return (
-    isRecord(value) &&
-    Array.isArray(value.data) &&
-    value.data.every(
-      (train) => isRecord(train) && typeof train.id === "string"
-    )
+    typeof value.id === "string" &&
+    typeof value.name === "string" &&
+    typeof value.number === "string" &&
+    typeof value.origin === "string" &&
+    typeof value.destination === "string" &&
+    typeof value.departureTime === "string" &&
+    typeof value.arrivalTime === "string" &&
+    value.timezone === "Asia/Dhaka" &&
+    Number.isSafeInteger(value.fare.amountMinor) &&
+    value.fare.currency === "BDT" &&
+    value.capacity === 100 &&
+    typeof value.remainingSeats === "number" &&
+    Number.isSafeInteger(value.remainingSeats) &&
+    value.remainingSeats >= 0 &&
+    value.remainingSeats <= 100 &&
+    value.advisory === true
   )
 }
 
-export async function getTrainCatalogCount(): Promise<TrainCatalogCountResult> {
+function isTrainCatalogResponse(
+  value: unknown
+): value is { data: PublicTrain[] } {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.data) &&
+    value.data.every(isPublicTrain)
+  )
+}
+
+export async function searchTrainCatalog(
+  origin: string,
+  destination: string
+): Promise<TrainCatalogResult> {
+  const normalizedOrigin = origin.trim()
+  const normalizedDestination = destination.trim()
+  const searchParams = new URLSearchParams()
+  if (normalizedOrigin) {
+    searchParams.set("origin", normalizedOrigin)
+  }
+  if (normalizedDestination) {
+    searchParams.set("destination", normalizedDestination)
+  }
+  const query = searchParams.toString()
+
   let response: Response
 
   try {
-    response = await fetch(`${apiBaseUrl}/api/v1/trains`, {
-      cache: "no-store",
-    })
+    response = await fetch(
+      `${apiBaseUrl}/api/v1/trains${query ? `?${query}` : ""}`,
+      {
+        cache: "no-store",
+      }
+    )
   } catch (error) {
     console.error("Train catalog request failed", error)
     return { kind: "error" }
@@ -56,5 +107,5 @@ export async function getTrainCatalogCount(): Promise<TrainCatalogCountResult> {
     return { kind: "error" }
   }
 
-  return { kind: "loaded", count: body.data.length }
+  return { kind: "loaded", trains: body.data }
 }

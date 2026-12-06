@@ -37,15 +37,15 @@
 
 ## 4. UC-003 — Search Trains by Origin, Destination, and Date
 
-In the initial search increment, the submitted route and date are retained in the
-form but do not filter the public catalog. The page loads all catalog trains and
-displays the total count. Criteria-based results in AC-UC-003-02 through
-AC-UC-003-04 remain deferred.
+In the initial search increment, any provided origin and destination fragments
+filter results and the page displays the matching train count. An omitted route
+field adds no filter; omitting both loads the full catalog. Journey date and
+passenger count remain in the form but do not filter results.
 
 | AC ID | Given | When | Then | Linked requirements |
 |---|---|---|---|---|
-| AC-UC-003-01 | An actor is a Guest with no session. | The actor submits the search form. | The complete public catalog is loaded without applying route or date filters, its total train count is displayed, and no login is required. | FR-003, FR-005, PERM-001 |
-| AC-UC-003-02 | At least one train matches the submitted criteria. | Search results are displayed. | Every result includes train name/number, origin, destination, departure time, arrival time, fare, and remaining seats. | FR-006 |
+| AC-UC-003-01 | An actor is a Guest with no session. | The actor submits optional partial origin and destination names. | Trains containing each provided route fragment are loaded without case sensitivity; an omitted field adds no filter, and omitting both returns the full catalog. The matching count is displayed without login. Journey date and passenger count do not filter results in this increment. | FR-003, FR-005, PERM-001 |
+| AC-UC-003-02 | At least one train matches the submitted origin and destination. | Search results are displayed. | Every result includes train name/number, origin, destination, departure time, arrival time, fare, and remaining seats. | FR-006 |
 | AC-UC-003-03 | A search result is displayed. | Train times are rendered. | Departure and arrival times are aligned with Bangladesh timezone. | FR-007, NFR-003 |
 | AC-UC-003-04 | A search result is displayed. | Fare is rendered. | The fare is expressed in BDT. | FR-008, NFR-004 |
 

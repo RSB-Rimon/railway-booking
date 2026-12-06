@@ -4,7 +4,9 @@ import { db } from "../../config/db.ts";
 import {
   canDeleteTrain,
   trainOwnerScope,
+  trainSearchPattern,
   type TrainActor,
+  type TrainSearchCriteria,
 } from "./train.domain.ts";
 import type { ITrain, NewTrain, TrainEditableFields } from "./train.model.ts";
 
@@ -39,8 +41,18 @@ export async function insertTrain(train: NewTrain): Promise<ITrain> {
   return record;
 }
 
-export async function findAllTrains(): Promise<ITrain[]> {
-  return trainCollection.find().sort({ createdAt: -1 }).toArray();
+export async function findCatalogTrains(
+  criteria: TrainSearchCriteria,
+): Promise<ITrain[]> {
+  const filter: Filter<ITrain> = {};
+  if (criteria.origin) {
+    filter.origin = { $regex: trainSearchPattern(criteria.origin) };
+  }
+  if (criteria.destination) {
+    filter.destination = { $regex: trainSearchPattern(criteria.destination) };
+  }
+
+  return trainCollection.find(filter).sort({ createdAt: -1 }).toArray();
 }
 
 export async function findManagedTrains(

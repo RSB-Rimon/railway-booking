@@ -1,6 +1,7 @@
 import {
   parseCreateTrainInput,
   parseUpdateTrainInput,
+  type TrainSearchCriteria,
   toManagedTrain,
   type ManagedTrain,
   type TrainActor,
@@ -8,7 +9,7 @@ import {
 } from "../modules/train/train.domain.ts";
 import {
   deleteTrain as deleteTrainRecord,
-  findAllTrains,
+  findCatalogTrains,
   findManagedTrains,
   insertTrain,
   updateTrain as updateTrainRecord,
@@ -97,8 +98,10 @@ export async function listManagedTrains(
   };
 }
 
-export async function listCatalogTrains(): Promise<ITrain[]> {
-  return findAllTrains();
+export async function listCatalogTrains(
+  criteria: TrainSearchCriteria,
+): Promise<ITrain[]> {
+  return findCatalogTrains(criteria);
 }
 
 export async function updateTrain(

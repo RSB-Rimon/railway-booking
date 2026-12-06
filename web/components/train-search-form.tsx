@@ -70,8 +70,8 @@ export default function TrainSearchForm({
           </button>
         </div>
         <p className="rb-booking-note">
-          One-way <span aria-hidden="true">·</span> Up to 5 passengers per
-          booking
+          One-way <span aria-hidden="true">·</span> Up to 5 passengers; origin
+          and destination are optional
         </p>
       </div>
 
@@ -84,7 +84,6 @@ export default function TrainSearchForm({
               name="from"
               onChange={(event) => setFrom(event.target.value)}
               placeholder="Departure station"
-              required
               value={from}
             />
           </label>
@@ -105,7 +104,6 @@ export default function TrainSearchForm({
               name="to"
               onChange={(event) => setTo(event.target.value)}
               placeholder="Destination station"
-              required
               value={to}
             />
           </label>

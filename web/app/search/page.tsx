@@ -1,6 +1,7 @@
 import Navbar from "@/components/navbar"
 import TrainSearchForm from "@/components/train-search-form"
-import { getTrainCatalogCount } from "@/lib/train-catalog"
+import { trainFare } from "@/lib/train-management"
+import { searchTrainCatalog } from "@/lib/train-catalog"
 
 type SearchParams = {
   from?: string | string[]
@@ -34,8 +35,10 @@ export default async function DetailedTrainSearchPage({
   searchParams: Promise<SearchParams>
 }) {
   const query = await searchParams
+  const from = firstValue(query.from).trim()
+  const to = firstValue(query.to).trim()
   const passengers = firstValue(query.passengers)
-  const catalog = await getTrainCatalogCount()
+  const catalog = await searchTrainCatalog(from, to)
 
   return (
     <div className="rb-page">
@@ -45,8 +48,8 @@ export default async function DetailedTrainSearchPage({
           id="detailed-search-form"
           searchHref="/search"
           initialValues={{
-            from: firstValue(query.from),
-            to: firstValue(query.to),
+            from,
+            to,
             journeyDate: validDate(firstValue(query.journeyDate)),
             passengers: validPassengers(passengers),
           }}
@@ -56,17 +59,59 @@ export default async function DetailedTrainSearchPage({
           aria-labelledby="train-catalog-heading"
           aria-live="polite"
         >
-          <h1 id="train-catalog-heading">Trains in the catalog</h1>
+          <h1 id="train-catalog-heading">Matching trains</h1>
           {catalog.kind === "loaded" ? (
             <>
               <p className="rb-search-catalog-count">
-                <strong>{catalog.count}</strong>{" "}
-                {catalog.count === 1 ? "train" : "trains"} total
+                <strong>{catalog.trains.length}</strong>{" "}
+                {catalog.trains.length === 1 ? "train" : "trains"} total
               </p>
               <p className="rb-search-catalog-note">
-                This count includes all trains; route and date filters are not
-                applied yet.
+                {from && to
+                  ? "Matching both origin and destination."
+                  : from
+                    ? "Matching this origin across all destinations."
+                    : to
+                      ? "Matching this destination across all origins."
+                      : "Showing all trains."}{" "}
+                Journey date and passenger count are not used to filter trains
+                yet.
               </p>
+              <div className="rb-search-trains">
+                {catalog.trains.map((train) => (
+                  <article className="rb-search-train" key={train.id}>
+                    <header className="rb-search-train-heading">
+                      <div>
+                        <h2>{train.name}</h2>
+                        <p>Train {train.number}</p>
+                      </div>
+                      <p className="rb-search-train-fare">
+                        {trainFare(train.fare)}
+                      </p>
+                    </header>
+                    <div className="rb-search-train-route">
+                      <div>
+                        <span>From</span>
+                        <strong>{train.origin}</strong>
+                        <time dateTime={train.departureTime}>
+                          {train.departureTime}
+                        </time>
+                      </div>
+                      <div>
+                        <span>To</span>
+                        <strong>{train.destination}</strong>
+                        <time dateTime={train.arrivalTime}>
+                          {train.arrivalTime}
+                        </time>
+                      </div>
+                    </div>
+                    <p className="rb-search-train-availability">
+                      {train.remainingSeats} remaining · Availability is
+                      advisory. Times are in Bangladesh time.
+                    </p>
+                  </article>
+                ))}
+              </div>
             </>
           ) : (
             <p className="rb-search-catalog-error" role="alert">

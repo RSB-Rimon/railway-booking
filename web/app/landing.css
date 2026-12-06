@@ -378,6 +378,86 @@
   color: #b42318;
 }
 
+.rb-search-trains {
+  margin-top: 20px;
+  border-top: 1px solid var(--rb-line);
+}
+
+.rb-search-train {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--rb-line);
+}
+
+.rb-search-train-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.rb-search-train-heading h2 {
+  margin: 0;
+  color: var(--rb-ink);
+  font-family: var(--font-plus-jakarta), sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.rb-search-train-heading > div > p {
+  margin: 4px 0 0;
+  color: var(--rb-muted);
+  font-size: 11px;
+}
+
+.rb-search-train-fare {
+  margin: 1px 0 0;
+  color: var(--rb-forest);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rb-search-train-route {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.rb-search-train-route > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+}
+
+.rb-search-train-route span {
+  grid-column: 1 / -1;
+  color: var(--rb-muted);
+  font-size: 10px;
+}
+
+.rb-search-train-route strong {
+  overflow: hidden;
+  color: var(--rb-ink);
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.rb-search-train-route time {
+  color: var(--rb-forest);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rb-search-train-availability {
+  margin: 13px 0 0;
+  color: var(--rb-muted);
+  font-size: 10px;
+}
+
 .rb-booking-top {
   display: flex;
   align-items: center;
@@ -971,6 +1051,14 @@
 
   .rb-search-catalog {
     width: calc(100% - 32px);
+  }
+
+  .rb-search-train-route {
+    gap: 12px;
+  }
+
+  .rb-search-train-route > div {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .rb-benefits-inner {
