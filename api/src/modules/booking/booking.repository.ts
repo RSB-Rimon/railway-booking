@@ -1,4 +1,4 @@
-import { ObjectId, type Filter } from "mongodb";
+import { MongoServerError, ObjectId, type Filter } from "mongodb";
 
 import { db } from "../../config/db.ts";
 import type { IBooking, NewBooking } from "./booking.model.ts";
@@ -36,6 +36,14 @@ export async function findBookingByIdempotencyKey(
   return bookingCollection.findOne(filter);
 }
 
+export async function findBookingById(
+  bookingId: ObjectId,
+  viewerFilter: { userId?: string },
+): Promise<IBooking | null> {
+  const filter: Filter<IBooking> = { _id: bookingId, ...viewerFilter };
+  return bookingCollection.findOne(filter);
+}
+
 export async function insertBooking(booking: NewBooking): Promise<IBooking> {
   const record: IBooking = { ...booking, _id: new ObjectId() };
   await bookingCollection.insertOne(record);
@@ -43,13 +51,38 @@ export async function insertBooking(booking: NewBooking): Promise<IBooking> {
 }
 
 export async function ensureBookingIndexes(): Promise<void> {
-  await bookingCollection.createIndex(
-    { userId: 1, idempotencyKey: 1 },
-    {
-      unique: true,
-      partialFilterExpression: { idempotencyKey: { $type: "string" } },
-    },
-  );
+  try {
+    await bookingCollection.createIndex(
+      { userId: 1, idempotencyKey: 1 },
+      {
+        unique: true,
+        partialFilterExpression: { idempotencyKey: { $type: "string" } },
+      },
+    );
+  } catch (error) {
+    if (!(error instanceof MongoServerError) || error.code !== 86) {
+      throw error;
+    }
+
+    const indexes = await bookingCollection.indexes();
+    const existingUniqueIndex = indexes.some(
+      (index) =>
+        index.unique === true &&
+        !index.partialFilterExpression &&
+        Object.keys(index.key).length === 2 &&
+        index.key.userId === 1 &&
+        index.key.idempotencyKey === 1,
+    );
+
+    if (!existingUniqueIndex) {
+      throw error;
+    }
+
+    console.warn(
+      "Using the existing unique booking idempotency index; it has no legacy-record partial filter.",
+    );
+  }
+
   await bookingCollection.createIndex(
     { providerTransactionId: 1 },
     { unique: true },

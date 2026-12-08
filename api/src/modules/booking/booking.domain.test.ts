@@ -3,9 +3,12 @@ import { describe, it } from "node:test";
 import { ObjectId } from "mongodb";
 
 import {
+  bookingViewerFilter,
   createBookingRecord,
+  isBookingId,
   isSameBookingRequest,
   parseCreateBookingInput,
+  toBookingDetailResponse,
 } from "./booking.domain.ts";
 
 const trainId = "691f1c2a4f8e5b0012345678";
@@ -122,5 +125,54 @@ describe("booking domain", () => {
       }),
       false,
     );
+  });
+
+  it("validates booking IDs and scopes Passenger reads to their own records", () => {
+    assert.equal(isBookingId(trainId), true);
+    assert.equal(isBookingId("not-an-id"), false);
+    assert.deepEqual(bookingViewerFilter("PASSENGER", "passenger-1"), {
+      userId: "passenger-1",
+    });
+    assert.deepEqual(bookingViewerFilter("OPERATOR", "operator-1"), {});
+  });
+
+  it("serializes booking details for the authorized review page", () => {
+    const now = new Date("2026-12-08T12:00:00.000Z");
+    const parsed = parseCreateBookingInput({
+      trainId,
+      quantity: 1,
+      passengerNames: ["Ayesha Rahman"],
+    });
+    assert.equal(parsed.kind, "valid");
+    if (parsed.kind !== "valid") {
+      return;
+    }
+
+    const booking = {
+      ...createBookingRecord({
+        userId: "session-user",
+        trainId: new ObjectId(trainId),
+        input: parsed.value,
+        idempotencyKey: "idempotency-key",
+        providerTransactionId: "txn_id",
+        now,
+      }),
+      _id: new ObjectId("691f1c2a4f8e5b0012345679"),
+    };
+
+    assert.deepEqual(toBookingDetailResponse(booking), {
+      id: "691f1c2a4f8e5b0012345679",
+      userId: "session-user",
+      trainId,
+      status: "UNPAID",
+      quantity: 1,
+      tickets: [{ passengerName: "Ayesha Rahman" }],
+      bookingReference: null,
+      totalPaid: null,
+      refundNotice: null,
+      confirmedAt: null,
+      createdAt: now.toISOString(),
+      updatedAt: now.toISOString(),
+    });
   });
 });

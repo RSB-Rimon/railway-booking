@@ -3,6 +3,7 @@ import { fromNodeHeaders } from "better-auth/node";
 import type { Request, Response } from "express";
 
 import { createBooking } from "../../application/create-booking.ts";
+import { getBooking } from "../../application/get-booking.ts";
 import { auth } from "../identity/auth.ts";
 
 function sendError(
@@ -15,6 +16,86 @@ function sendError(
   response.setHeader("X-Request-Id", requestId).status(status).json({
     error: { code, message, requestId },
   });
+}
+
+async function getBookingById(request: Request, response: Response) {
+  const requestId = `req_${randomUUID()}`;
+
+  try {
+    const session = await auth.api.getSession({
+      headers: fromNodeHeaders(request.headers),
+    });
+    if (!session) {
+      sendError(
+        response,
+        requestId,
+        401,
+        "UNAUTHENTICATED",
+        "A valid session is required.",
+      );
+      return;
+    }
+
+    const role = session.user.role;
+    if (role !== "PASSENGER" && role !== "OPERATOR" && role !== "ADMIN") {
+      sendError(
+        response,
+        requestId,
+        403,
+        "FORBIDDEN",
+        "You are not allowed to view this booking.",
+      );
+      return;
+    }
+
+    const bookingId = request.params.bookingId;
+    if (typeof bookingId !== "string") {
+      sendError(
+        response,
+        requestId,
+        400,
+        "VALIDATION_ERROR",
+        "Provide a valid booking ID.",
+      );
+      return;
+    }
+
+    const result = await getBooking(bookingId, session.user.id, role);
+    if (result.kind === "invalid-id") {
+      sendError(
+        response,
+        requestId,
+        400,
+        "VALIDATION_ERROR",
+        "Provide a valid booking ID.",
+      );
+      return;
+    }
+    if (result.kind === "not-found") {
+      sendError(
+        response,
+        requestId,
+        404,
+        "NOT_FOUND",
+        "The requested booking was not found.",
+      );
+      return;
+    }
+
+    response
+      .setHeader("X-Request-Id", requestId)
+      .status(200)
+      .json(result.booking);
+  } catch (error) {
+    console.error("Booking lookup failed", { requestId, error });
+    sendError(
+      response,
+      requestId,
+      500,
+      "INTERNAL_ERROR",
+      "An unexpected error occurred.",
+    );
+  }
 }
 
 async function postBooking(request: Request, response: Response) {
@@ -110,4 +191,4 @@ async function postBooking(request: Request, response: Response) {
   }
 }
 
-export default { postBooking };
+export default { getBookingById, postBooking };

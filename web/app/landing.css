@@ -707,6 +707,131 @@
   line-height: 1.5;
 }
 
+.rb-booking-passenger-error {
+  margin-top: 16px;
+  padding: 11px 12px;
+  border-left: 3px solid #b42318;
+  background: #fff1f0;
+  color: #8f1c13;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.rb-booking-passenger-error p {
+  margin: 0;
+}
+
+.rb-booking-passenger-error a {
+  display: inline-block;
+  margin-top: 7px;
+  color: #8f1c13;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.rb-booking-save-button {
+  display: flex;
+  width: 100%;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 14px;
+  padding: 0 16px;
+  border: 1px solid var(--rb-forest);
+  border-radius: 4px;
+  background: var(--rb-forest);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.rb-booking-save-button:hover:not(:disabled) {
+  border-color: var(--rb-deep);
+  background: var(--rb-deep);
+}
+
+.rb-booking-save-button:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.rb-payment-layout {
+  margin-top: 20px;
+}
+
+.rb-payment-booking-id {
+  max-width: 100%;
+  margin: 6px 0 0;
+  color: var(--rb-muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.rb-payment-ticket-count {
+  margin: 0 26px;
+}
+
+.rb-payment-passengers {
+  padding: 21px 24px;
+  border: 1px solid var(--rb-line);
+  border-radius: 7px;
+  background: #fff;
+}
+
+.rb-payment-passengers h2 {
+  margin: 0;
+  color: var(--rb-ink);
+  font-family: var(--font-plus-jakarta), sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.rb-payment-passengers ol {
+  display: grid;
+  gap: 0;
+  margin: 13px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rb-payment-passengers li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 0;
+  border-top: 1px solid var(--rb-line);
+}
+
+.rb-payment-passengers li span {
+  color: var(--rb-muted);
+  font-size: 12px;
+}
+
+.rb-payment-passengers li strong {
+  color: var(--rb-ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.rb-payment-unavailable {
+  margin: 18px 0 0;
+  color: var(--rb-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.rb-payment-pay-button:disabled {
+  cursor: not-allowed;
+}
+
 .rb-booking-change-train {
   display: flex;
   min-height: 42px;

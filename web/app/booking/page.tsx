@@ -7,6 +7,7 @@ import { getCurrentUser } from "@/lib/server-session"
 import { buildAuthPageHref } from "@/lib/auth-redirect"
 import { searchTrainCatalog } from "@/lib/train-catalog"
 import { trainFare } from "@/lib/train-management"
+import BookingPassengerForm from "./booking-passenger-form"
 
 type SearchParams = {
   from?: string | string[]
@@ -83,6 +84,12 @@ export default async function BookingPage({
     journeyDate,
     passengers,
     trainId,
+  }).toString()}`
+  const paymentHref = `/payment?${new URLSearchParams({
+    from,
+    to,
+    journeyDate,
+    passengers,
   }).toString()}`
   const user = await getCurrentUser()
   if (!user) {
@@ -193,43 +200,13 @@ export default async function BookingPage({
                     </div>
                   </section>
 
-                  <section
-                    className="rb-booking-passenger-details"
-                    aria-labelledby="rb-passenger-details-title"
-                  >
-                    <h2 id="rb-passenger-details-title">Passenger names</h2>
-                    <p className="rb-booking-passenger-intro">
-                      Add one name for each passenger. The first name starts
-                      with your account name, and you can change it.
-                    </p>
-                    <div className="rb-booking-passenger-fields">
-                      {Array.from(
-                        { length: Number(passengers) },
-                        (_, index) => (
-                          <label
-                            className="rb-booking-passenger-field"
-                            key={index}
-                          >
-                            <span>
-                              Passenger {index + 1}
-                              {index === 0 ? " (you)" : ""}
-                            </span>
-                            <input
-                              autoComplete={index === 0 ? "name" : "off"}
-                              defaultValue={index === 0 ? user.name : ""}
-                              name={`passengerNames[${index}]`}
-                              placeholder="Enter passenger name"
-                              required
-                            />
-                          </label>
-                        )
-                      )}
-                    </div>
-                    <p className="rb-booking-passenger-note" role="status">
-                      Booking and payment are not available yet. Names entered
-                      here will not be saved.
-                    </p>
-                  </section>
+                  <BookingPassengerForm
+                    initialPassengerName={user.name}
+                    loginHref={buildAuthPageHref("/login", bookingHref)}
+                    paymentHref={paymentHref}
+                    passengerCount={Number(passengers)}
+                    trainId={train.id}
+                  />
                 </div>
 
                 <aside
