@@ -240,7 +240,7 @@
 
 ### T-017 — Booking submission use case
 - **Epic / priority / effort:** E-04 / P0 / L (5).
-- **Description and scope:** Implement `POST /api/v1/bookings` with required `Idempotency-Key`; validate quantity 1..remaining seats and `passengerNames.length === quantity`; create `PENDING_PAYMENT`; generate opaque `providerTransactionId`; call checkout adapter; do not hold, decrement, assign reference or write payment.
+- **Description and scope:** Implement `POST /api/v1/bookings` with required `Idempotency-Key`; validate quantity 1..remaining seats and `passengerNames.length === quantity`; create `UNPAID`; generate opaque `providerTransactionId`; do not call checkout adapter, hold, decrement, assign reference or write payment in this increment.
 - **Related requirements / UCs / ACs:** FR-004, FR-009, FR-010, FR-015, FR-029; NFR-008; PERM-004; BINV-003/BINV-004/BINV-005/BINV-006/BINV-007; CON-002/CON-005; UC-005; AC-UC-005-01–05, AC-UC-006-01, AC-UC-015-05; EX-001–EX-003.
 - **Dependencies:** T-003, T-008, T-014, T-018.
 - **Expected deliverables:** Application service, handler, idempotency replay behavior, checkout adapter interface, tests.

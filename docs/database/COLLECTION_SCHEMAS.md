@@ -161,10 +161,11 @@ Represents the booking lifecycle from submission to confirmation or paid-but-unc
 | `_id` | ObjectId | Yes | Pre-confirmation identity of the booking (DAMB-005 interim stance). |
 | `userId` | string | Yes | Reference to `user._id`; string type. Owner of the booking. |
 | `trainId` | ObjectId | Yes | Reference to `trains._id`. |
-| `providerTransactionId` | string | Yes | Server-generated opaque `tran_id` sent to SSLCommerz. Unique. Correlates a verified callback to this booking. Generated at submission; it is not a payment record and does not imply success. |
-| `status` | string enum | Yes | `PENDING_PAYMENT` \| `CONFIRMED` \| `PAID_UNCONFIRMED`. |
+| `providerTransactionId` | string | Yes | Server-generated opaque `tran_id` reserved for the future checkout flow. Unique. Correlates a verified callback to this booking. Generated at submission; it is not sent by the booking-save API, is not a payment record, and does not imply success. |
+| `status` | string enum | Yes | `UNPAID` \| `CONFIRMED` \| `PAID_UNCONFIRMED`. |
 | `quantity` | int | Yes | `1..100`; must equal `tickets.length`. |
 | `tickets` | array of subdocuments | Yes | One entry per ticket. Subdocument: `{ passengerName: string }`. No ticket number, seat, coach, or class. |
+| `idempotencyKey` | string | Yes | Client UUIDv4 scoped to the Passenger. Unique with `userId`; replays identical booking submissions and rejects key reuse with a different body. |
 | `totalPaid` | Money \| null | No | Absolute payment fact. Set when payment success is recorded; present for both `CONFIRMED` and `PAID_UNCONFIRMED`. Exact calculation/formatting deferred (AMB-012). |
 | `bookingReference` | string \| null | No | Present only when `status` is `CONFIRMED`. Format deferred (AMB-007). Unique via partial index. |
 | `paymentSucceededAt` | Date \| null | No | Time provider-reported success was accepted. |
@@ -183,6 +184,7 @@ Illustrative confirmed document:
   "userId": "usr_01J8ZQ3M4K",
   "trainId": { "$oid": "691f1c2a4f8e5b0012345678" },
   "providerTransactionId": "txn_01J8ZR0P9Y",
+  "idempotencyKey": "3f2504e0-4f89-41d3-9a0c-0305e82c3301",
   "status": "CONFIRMED",
   "quantity": 2,
   "tickets": [
@@ -207,6 +209,7 @@ Illustrative paid-but-unconfirmed document:
   "userId": "usr_01J8ZQ3M4K",
   "trainId": { "$oid": "691f1c2a4f8e5b0012345678" },
   "providerTransactionId": "txn_01J8ZR0P9Z",
+  "idempotencyKey": "3f2504e0-4f89-41d3-9a0c-0305e82c3302",
   "status": "PAID_UNCONFIRMED",
   "quantity": 2,
   "tickets": [

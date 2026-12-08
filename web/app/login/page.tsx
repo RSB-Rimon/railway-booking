@@ -2,18 +2,29 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { useState, type FormEvent } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
+import { Suspense, useState, type FormEvent } from "react"
 import { Eye, EyeOff } from "lucide-react"
 
 import stationImage from "@/assets/Photo___Kamalapur_Railway_Station.png"
 import Navbar from "@/components/navbar"
 import { Button } from "@/components/ui/button"
 import { authClient } from "@/lib/auth-client"
+import { buildAuthPageHref, getBookingReturnPath } from "@/lib/auth-redirect"
 import { isStaffRole, isUserRole } from "@/lib/user-role"
 
 export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginPageContent />
+    </Suspense>
+  )
+}
+
+function LoginPageContent() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const returnPath = getBookingReturnPath(searchParams.get("next"))
   const [passwordVisible, setPasswordVisible] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState("")
@@ -46,7 +57,7 @@ export default function LoginPage() {
         return
       }
 
-      router.replace(isStaffRole(role) ? "/dashboard" : "/")
+      router.replace(isStaffRole(role) ? "/dashboard" : (returnPath ?? "/"))
       router.refresh()
     } catch (error) {
       console.error("Sign-in request failed", error)
@@ -60,7 +71,7 @@ export default function LoginPage() {
 
   return (
     <div className="rb-login-shell">
-      <Navbar isLoginPage />
+      <Navbar authReturnTo={returnPath} isLoginPage />
       <main className="rb-login-page">
         <div className="rb-login-layout">
           <section className="rb-login-visual" aria-label="Kamalapur station">
@@ -146,7 +157,10 @@ export default function LoginPage() {
               </form>
 
               <p className="rb-login-note">
-                New to Railbondhu? <Link href="/signup">Create an account</Link>
+                New to Railbondhu?{" "}
+                <Link href={buildAuthPageHref("/signup", returnPath)}>
+                  Create an account
+                </Link>
               </p>
             </div>
           </section>

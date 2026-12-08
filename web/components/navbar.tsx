@@ -4,6 +4,7 @@ import { useRef, useState } from "react"
 import Image from "next/image"
 import { Menu, TrainFront, UserRound, X } from "lucide-react"
 
+import { buildAuthPageHref } from "@/lib/auth-redirect"
 import { authClient } from "@/lib/auth-client"
 import { isStaffRole } from "@/lib/user-role"
 
@@ -19,11 +20,15 @@ export default function Navbar({
   isLoginPage = false,
   isDashboardPage = false,
   isSearchPage = false,
+  isBookingPage = false,
+  authReturnTo = null,
 }: {
   isSignupPage?: boolean
   isLoginPage?: boolean
   isDashboardPage?: boolean
   isSearchPage?: boolean
+  isBookingPage?: boolean
+  authReturnTo?: string | null
 }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
@@ -34,7 +39,11 @@ export default function Navbar({
   const userRole = user && "role" in user ? user.role : undefined
   const canAccessDashboard = isStaffRole(userRole)
   const isNestedPage =
-    isSignupPage || isLoginPage || isDashboardPage || isSearchPage
+    isSignupPage ||
+    isLoginPage ||
+    isDashboardPage ||
+    isSearchPage ||
+    isBookingPage
 
   function closeMenu() {
     setMenuOpen(false)
@@ -100,7 +109,7 @@ export default function Navbar({
     return (
       <a
         className={mobile ? undefined : "rb-sign-in"}
-        href="/login"
+        href={buildAuthPageHref("/login", authReturnTo)}
         onClick={mobile ? closeMenu : undefined}
       >
         Log in
@@ -174,11 +183,17 @@ export default function Navbar({
           ) : (
             <>
               {isLoginPage ? null : (
-                <a className="rb-sign-in" href="/login">
+                <a
+                  className="rb-sign-in"
+                  href={buildAuthPageHref("/login", authReturnTo)}
+                >
                   Log in
                 </a>
               )}
-              <a className="rb-create-account" href="/signup">
+              <a
+                className="rb-create-account"
+                href={buildAuthPageHref("/signup", authReturnTo)}
+              >
                 Sign up
               </a>
             </>

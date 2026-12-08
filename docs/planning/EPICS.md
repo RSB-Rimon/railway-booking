@@ -112,7 +112,7 @@
 
 **Objective:** Implement the correctness-critical booking lifecycle: pending submission without holds, payment-success confirmation with atomic capacity guard, immutable confirmed bookings, and accurate passenger/staff visibility.
 
-**In scope:** `POST /bookings` with `Idempotency-Key`; quantity and name-count validation; `PENDING_PAYMENT` state; booking indexes; verified-success transaction in `payments` + `trains` + `bookings`; booking reference; `PAID_UNCONFIRMED` outcome; history/detail APIs; booking outcome and history screens SCR-006, SCR-008–SCR-012.
+**In scope:** `POST /bookings` with `Idempotency-Key`; quantity and name-count validation; `UNPAID` state; booking indexes; verified-success transaction in `payments` + `trains` + `bookings`; booking reference; `PAID_UNCONFIRMED` outcome; history/detail APIs; booking outcome and history screens SCR-006, SCR-008–SCR-012.
 
 **Not in scope:** holds/reservations; duplicate-submission product deduplication (AMB-008); cancellation; refund workflow; seat identity; staff booking mutation; cross-submission merge.
 

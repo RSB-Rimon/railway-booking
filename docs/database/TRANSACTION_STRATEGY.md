@@ -51,16 +51,16 @@
 
 ## 4. Booking submission (pre-payment)
 
-Purpose: create the booking and the opaque transaction id used for checkout. Availability shown here is advisory only.
+Purpose: save the booking and generate the opaque transaction id for the future checkout flow. Availability shown here is advisory only.
 
 1. Authenticate and require the `PASSENGER` role (server-side).
 2. Validate `quantity` is between 1 and displayed remaining seats, and that passenger-name count equals `quantity` (BINV-003, BINV-005).
 3. Generate a unique opaque `providerTransactionId` (`tran_id`).
-4. Insert one `bookings` document with `status: "PENDING_PAYMENT"`, the ticket names, the `trainId`, `userId`, and the `providerTransactionId`.
+4. Insert one `bookings` document with `status: "UNPAID"`, the ticket names, the `trainId`, `userId`, the `providerTransactionId`, and the Passenger's `idempotencyKey`.
 5. Do **not** decrement `confirmedCount`. Do **not** create a `payments` document. Do **not** assign a booking reference.
-6. Start SSLCommerz hosted checkout using the `providerTransactionId`.
+6. This API does not start SSLCommerz checkout.
 
-If the insert fails on the unique `providerTransactionId` index, log the collision and stop. Product handling of duplicate submissions is deferred under AMB-008, so no deduplication or merge rule is invented here.
+An identical request from the same Passenger with the same idempotency key returns the existing booking. Reusing the key with a different body returns `409 IDEMPOTENCY_KEY_REUSE`. A collision on the unique `providerTransactionId` index without a matching idempotency record is logged and surfaced as an error.
 
 ---
 
@@ -109,7 +109,7 @@ sequenceDiagram
 3. **Begin the transaction** with snapshot read concern and majority write concern.
 4. **Insert the payment record** into `payments` with the same `providerTransactionId`, status `SUCCEEDED`, the reported money, and timestamps. This insert is the idempotency lock:
    - Duplicate-key error ⇒ the transaction is aborted as a no-op. No booking change, no email, no second notice.
-5. **Confirm the booking is still `PENDING_PAYMENT`** using a conditional filter. If it is already `CONFIRMED` or `PAID_UNCONFIRMED`, abort as a defensive no-op and log the anomaly.
+5. **Confirm the booking is still `UNPAID`** using a conditional filter. If it is already `CONFIRMED` or `PAID_UNCONFIRMED`, abort as a defensive no-op and log the anomaly.
 6. **Attempt the atomic capacity decision** on the single `trains` document (see section 6). This is the only place `confirmedCount` increases.
 7. **Update the booking** to one of two terminal states:
    - Sufficient capacity ⇒ `CONFIRMED`, `bookingReference`, `confirmedAt`, `paymentSucceededAt`, `totalPaid`.
@@ -145,7 +145,7 @@ Booking terminal update (confirmed path):
 {
   "filter": {
     "_id": { "$oid": "691f1d10bf77a2001a4b0001" },
-    "status": "PENDING_PAYMENT"
+    "status": "UNPAID"
   },
   "update": {
     "$set": {
@@ -220,7 +220,7 @@ Idempotency is therefore scoped to a **provider transaction**, not to a passenge
 | Write conflict during confirmation | Transaction aborted and retried as a whole | No partial state; eventual success or logged failure. |
 | Commit result unknown | Payment record exists after commit; retry is a no-op | Booking is already final; no duplicate side effect. |
 | Email provider fails after commit | Booking remains confirmed | Failure logged; no retry flow exists (AMB-003). |
-| Booking not in `PENDING_PAYMENT` | Transaction aborted defensively | No-op; anomaly logged. |
+| Booking not in `UNPAID` | Transaction aborted defensively | No-op; anomaly logged. |
 | Unknown `tran_id` | No write | Anomaly logged; no booking created. |
 | Unverified callback | No write | Rejected. |
 | Staff attempts capacity change | Validator rejects | Change denied (EX-006). |

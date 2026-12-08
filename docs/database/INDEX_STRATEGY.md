@@ -63,11 +63,12 @@ Rationale for not indexing other train fields: `capacity` and `confirmedCount` a
 |---|---|---|---|
 | `{ _id: 1 }` | Unique (default) | Internal booking lookup | Built automatically. |
 | `{ providerTransactionId: 1 }` | **Unique** | Correlating a verified callback/IPN to its booking | Generated at submission; prevents ambiguous correlation. |
+| `{ userId: 1, idempotencyKey: 1 }` with `partialFilterExpression: { idempotencyKey: { $type: "string" } }` | **Partial unique** | Idempotent booking submission per Passenger | Replays with the same key and body return the original booking; other bodies using the key are rejected. Partial filter permits legacy records without the field. |
 | `{ userId: 1, createdAt: -1 }` | Non-unique compound | Passenger's own booking history (FR-018, FR-019) | Enforces the query shape used for passenger-scoped reads. |
 | `{ trainId: 1, status: 1 }` | Non-unique compound | Staff filtering by train and status; per-train booked-ticket inspection | Supports BINV-002 verification queries. |
 | `{ status: 1, createdAt: -1 }` | Non-unique compound | Staff status-filtered booking lists | Optional supporting index for staff screens. |
 | `{ createdAt: -1 }` | Non-unique | Staff default "all bookings" list (FR-023) | May be omitted if the staff screen always filters by status. |
-| `{ bookingReference: 1 }` with `partialFilterExpression: { bookingReference: { $type: "string" } }` | **Partial unique** | BINV-012: every confirmed booking has a distinct reference | Only documents that actually carry a string reference participate, so `PENDING_PAYMENT` and `PAID_UNCONFIRMED` bookings may store `null` or omit the field. Format and collation are deferred under AMB-007. |
+| `{ bookingReference: 1 }` with `partialFilterExpression: { bookingReference: { $type: "string" } }` | **Partial unique** | BINV-012: every confirmed booking has a distinct reference | Only documents that actually carry a string reference participate, so `UNPAID` and `PAID_UNCONFIRMED` bookings may store `null` or omit the field. Format and collation are deferred under AMB-007. |
 
 Rationale for not indexing other booking fields: `quantity`, `tickets`, and `totalPaid` are not query predicates; `userId` alone is covered by the compound history index.
 
@@ -94,6 +95,7 @@ verification : identifier                           [Better Auth]
 trains    : _id (unique), (origin, destination, departureTime),
             (createdBy, createdAt desc)
 bookings  : _id (unique), providerTransactionId (unique),
+            (userId, idempotencyKey) (unique, partial),
             (userId, createdAt desc), (trainId, status),
             (status, createdAt desc), (createdAt desc),
             bookingReference (unique, partial: bookingReference is string)

@@ -172,7 +172,7 @@ All errors use one envelope:
 | 405 | `METHOD_NOT_ALLOWED` | Method not supported on the resource. |
 | 409 | `IDEMPOTENCY_KEY_REUSE` | Same key reused with a different payload. |
 | 409 | `QUANTITY_EXCEEDS_AVAILABILITY` | Quantity exceeds currently displayed remaining seats. |
-| 409 | `BOOKING_NOT_PENDING` | Booking is already in a terminal state. |
+| 409 | `BOOKING_NOT_UNPAID` | Booking is already in a terminal state. |
 | 409 | `CHECKOUT_ALREADY_STARTED` | Checkout initiation replayed with conflicting data. |
 | 409 | `TRAIN_HAS_BOOKINGS` | Train has booking history or confirmed tickets and cannot be deleted. |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | Wrong content type. |
@@ -263,7 +263,7 @@ Read current availability for one train.
 
 #### `POST /api/v1/bookings`
 
-Creates a `PENDING_PAYMENT` booking and initiates SSLCommerz hosted checkout in one use case.
+Creates an `UNPAID` booking for an authenticated Passenger. This endpoint saves the booking only; it does not initiate checkout.
 
 Headers: `Idempotency-Key: <UUIDv4>` (required).
 
@@ -283,7 +283,7 @@ Response `201 Created`:
 {
   "booking": {
     "id": "691f1d10bf77a2001a4b0001",
-    "status": "PENDING_PAYMENT",
+    "status": "UNPAID",
     "quantity": 2,
     "trainId": "691f1c2a4f8e5b0012345678",
     "tickets": [
@@ -291,26 +291,21 @@ Response `201 Created`:
       { "passengerName": "Rahim Rahman" }
     ],
     "createdAt": "2026-11-28T10:00:00Z"
-  },
-  "checkout": {
-    "provider": "SSLCOMMERZ",
-    "providerTransactionId": "txn_01J8ZR0P9Y",
-    "redirectUrl": "https://sandbox.sslcommerz.com/...",
-    "amount": { "amountMinor": 170000, "currency": "BDT" }
   }
 }
 ```
 
 Important semantics:
 
-- No seat is held or decremented; no booking reference and no payment record are created at this step.
-- `quantity` is checked against displayed remaining seats, but that check is advisory under BINV-006.
-- The client redirects the passenger to `redirectUrl`. After the provider returns, the client reads the final outcome through `GET /api/v1/bookings/{bookingId}`.
-- A replay with the same key and identical body returns the original response with `Idempotency-Replayed: true`. Reuse with a different body returns `409 IDEMPOTENCY_KEY_REUSE`.
+- `userId` is derived from the authenticated Passenger session; the request cannot set it or the booking status.
+- `quantity` must equal the number of non-empty passenger names and cannot exceed the currently displayed remaining seats. The availability check is advisory under BINV-006.
+- No seat is held or decremented; no booking reference, payment record, or checkout is created at this step.
+- A server-generated `providerTransactionId` is stored for the future payment flow.
+- A replay with the same Passenger, key, and body returns the original `201` response with `Idempotency-Replayed: true`. Reusing the key with a different body returns `409 IDEMPOTENCY_KEY_REUSE`.
 
 #### `GET /api/v1/bookings`
 
-Passenger: own confirmed/pending/paid-unconfirmed bookings only. Operator/Admin: all bookings. Supports the filters and sorting in section 5.5.
+Passenger: own `CONFIRMED`, `UNPAID`, and `PAID_UNCONFIRMED` bookings only. Operator/Admin: all bookings. Supports the filters and sorting in section 5.5.
 
 #### `GET /api/v1/bookings/{bookingId}`
 
@@ -469,10 +464,10 @@ sequenceDiagram
 
     C->>A: POST /bookings (Idempotency-Key)
     A->>S: Booking submission use case
-    S->>DB: Insert PENDING_PAYMENT booking
-    S->>SSL: Start hosted checkout
-    A-->>C: 201 booking + checkout.redirectUrl
+    S->>DB: Insert UNPAID booking
+    A-->>C: 201 saved booking
 
+    Note over C,SSL: Checkout is not started by this endpoint
     C->>SSL: Passenger pays
     SSL->>A: POST /payments/sslcommerz/ipn (verified)
     A->>S: Payment success use case

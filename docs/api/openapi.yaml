@@ -260,17 +260,16 @@ paths:
     post:
       tags: [Bookings]
       operationId: createBooking
-      summary: Create a pending booking and start SSLCommerz checkout
+      summary: Save an unpaid booking
       description: |
-        Creates a `PENDING_PAYMENT` booking and returns a hosted-checkout URL.
-        No seat is held, no capacity is decremented, no booking reference is
-        assigned, and no payment record is created at this step.
+        Saves an `UNPAID` booking for the authenticated Passenger. This endpoint
+        does not start SSLCommerz checkout. No seat is held, no capacity is
+        decremented, no booking reference is assigned, and no payment record is
+        created at this step.
 
         Replaying the same `Idempotency-Key` with the same body returns the
-        original response with `Idempotency-Replayed: true`. Reusing the key
-        with a different body returns `409 IDEMPOTENCY_KEY_REUSE`. This is
-        technical request idempotency; cross-submission deduplication is
-        deferred under AMB-008.
+        original `201` response with `Idempotency-Replayed: true`. Reusing the
+        key with a different body returns `409 IDEMPOTENCY_KEY_REUSE`.
       x-module: booking
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -282,7 +281,7 @@ paths:
               $ref: '#/components/schemas/CreateBookingRequest'
       responses:
         '201':
-          description: Booking created and checkout started
+          description: Booking saved
           headers:
             X-Request-Id:
               $ref: '#/components/headers/XRequestId'
@@ -291,7 +290,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/BookingSubmissionResponse'
+                $ref: '#/components/schemas/BookingSavedResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -554,7 +553,8 @@ components:
     IdempotencyReplayed:
       description: Present and set to `true` when a replayed key returned the original response.
       schema:
-        type: boolean
+        type: string
+        enum: ['true']
       required: false
 
   parameters:
@@ -795,7 +795,7 @@ components:
           enum: [BDT]
     BookingStatus:
       type: string
-      enum: [PENDING_PAYMENT, CONFIRMED, PAID_UNCONFIRMED]
+      enum: [UNPAID, CONFIRMED, PAID_UNCONFIRMED]
       description: MVP booking lifecycle states. No cancellation or refund state exists.
     ErrorIssue:
       type: object
@@ -831,7 +831,7 @@ components:
                 - METHOD_NOT_ALLOWED
                 - IDEMPOTENCY_KEY_REUSE
                 - QUANTITY_EXCEEDS_AVAILABILITY
-                - BOOKING_NOT_PENDING
+                - BOOKING_NOT_UNPAID
                 - CHECKOUT_ALREADY_STARTED
                 - TRAIN_HAS_BOOKINGS
                 - UNSUPPORTED_MEDIA_TYPE
@@ -1042,32 +1042,38 @@ components:
           items:
             type: string
             minLength: 1
-    Checkout:
+    BookingSavedResponse:
       type: object
-      required: [provider, providerTransactionId, redirectUrl, amount]
-      additionalProperties: false
-      properties:
-        provider:
-          type: string
-          enum: [SSLCOMMERZ]
-        providerTransactionId:
-          type: string
-          minLength: 1
-          description: Server-derived opaque `tran_id`; also the correlation and idempotency key.
-        redirectUrl:
-          type: string
-          format: uri
-        amount:
-          $ref: '#/components/schemas/Money'
-    BookingSubmissionResponse:
-      type: object
-      required: [booking, checkout]
+      required: [booking]
       additionalProperties: false
       properties:
         booking:
-          $ref: '#/components/schemas/Booking'
-        checkout:
-          $ref: '#/components/schemas/Checkout'
+          type: object
+          required: [id, status, quantity, trainId, tickets, createdAt]
+          additionalProperties: false
+          properties:
+            id:
+              type: string
+              pattern: '^[a-fA-F0-9]{24}$'
+            status:
+              type: string
+              enum: [UNPAID]
+            quantity:
+              type: integer
+              minimum: 1
+              maximum: 100
+            trainId:
+              type: string
+              pattern: '^[a-fA-F0-9]{24}$'
+            tickets:
+              type: array
+              minItems: 1
+              maxItems: 100
+              items:
+                $ref: '#/components/schemas/Ticket'
+            createdAt:
+              type: string
+              format: date-time
     TrainCatalogResponse:
       type: object
       required: [data]

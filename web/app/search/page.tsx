@@ -1,6 +1,7 @@
 import Navbar from "@/components/navbar"
 import TrainSearchForm from "@/components/train-search-form"
 import Link from "next/link"
+import { ArrowRight } from "lucide-react"
 import { trainFare } from "@/lib/train-management"
 import { searchTrainCatalog } from "@/lib/train-catalog"
 
@@ -87,7 +88,7 @@ export default async function DetailedTrainSearchPage({
               {selectedTrain ? (
                 <p className="rb-search-selected-notice" role="status">
                   Selected: {selectedTrain.name} (Train {selectedTrain.number}).
-                  This does not reserve a seat or start a booking.
+                  Continue with this train to review it for booking.
                 </p>
               ) : null}
               <div className="rb-search-trains">
@@ -121,27 +122,28 @@ export default async function DetailedTrainSearchPage({
                         </time>
                       </div>
                     </div>
-                    <p className="rb-search-train-availability">
-                      {train.remainingSeats} remaining · Availability is
-                      advisory. Times are in Bangladesh time.
-                    </p>
-                    <Link
-                      aria-current={
-                        train.id === selectedTrainId ? "true" : undefined
-                      }
-                      className="rb-search-select-train"
-                      href={buildTrainSelectionHref({
-                        from,
-                        to,
-                        journeyDate: validDate(firstValue(query.journeyDate)),
-                        passengers: validPassengers(passengers),
-                        trainId: train.id,
-                      })}
-                    >
-                      {train.id === selectedTrainId
-                        ? "Selected train"
-                        : "Select this train"}
-                    </Link>
+                    <footer className="rb-search-train-footer">
+                      <p className="rb-search-train-availability">
+                        {train.remainingSeats} seats remaining · Availability
+                        is advisory
+                      </p>
+                      <Link
+                        aria-current={
+                          train.id === selectedTrainId ? "true" : undefined
+                        }
+                        className="rb-search-select-train"
+                        href={buildBookingHref({
+                          from,
+                          to,
+                          journeyDate: validDate(firstValue(query.journeyDate)),
+                          passengers: validPassengers(passengers),
+                          trainId: train.id,
+                        })}
+                      >
+                        <span>Continue to booking</span>
+                        <ArrowRight size={17} strokeWidth={2} aria-hidden="true" />
+                      </Link>
+                    </footer>
                   </article>
                 ))}
               </div>
@@ -157,7 +159,7 @@ export default async function DetailedTrainSearchPage({
   )
 }
 
-function buildTrainSelectionHref({
+function buildBookingHref({
   from,
   to,
   journeyDate,
@@ -177,5 +179,5 @@ function buildTrainSelectionHref({
     passengers,
     trainId,
   })
-  return `/search?${params.toString()}`
+  return `/booking?${params.toString()}`
 }

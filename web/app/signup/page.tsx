@@ -1,16 +1,28 @@
 "use client"
 
 import Image from "next/image"
-import { useRouter } from "next/navigation"
-import { useState, type FormEvent } from "react"
+import Link from "next/link"
+import { useRouter, useSearchParams } from "next/navigation"
+import { Suspense, useState, type FormEvent } from "react"
 import { Eye, EyeOff } from "lucide-react"
 
 import stationImage from "@/assets/Photo___Kamalapur_Railway_Station.png"
 import Navbar from "@/components/navbar"
 import { authClient } from "@/lib/auth-client"
+import { buildAuthPageHref, getBookingReturnPath } from "@/lib/auth-redirect"
 
 export default function SignupPage() {
+  return (
+    <Suspense fallback={null}>
+      <SignupPageContent />
+    </Suspense>
+  )
+}
+
+function SignupPageContent() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const returnPath = getBookingReturnPath(searchParams.get("next"))
   const [passwordVisible, setPasswordVisible] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState("")
@@ -35,7 +47,7 @@ export default function SignupPage() {
         return
       }
 
-      router.replace("/")
+      router.replace(returnPath ?? "/")
       router.refresh()
     } catch (error) {
       console.error("Signup request failed", error)
@@ -49,7 +61,7 @@ export default function SignupPage() {
 
   return (
     <div className="rb-signup-shell">
-      <Navbar isSignupPage />
+      <Navbar authReturnTo={returnPath} isSignupPage />
       <main className="rb-signup-page">
         <div className="rb-signup-layout">
           <section
@@ -150,6 +162,12 @@ export default function SignupPage() {
 
               <p className="rb-signup-role-note">
                 Every new account starts with Passenger access.
+              </p>
+              <p className="rb-signup-role-note">
+                Already have an account?{" "}
+                <Link href={buildAuthPageHref("/login", returnPath)}>
+                  Log in
+                </Link>
               </p>
             </div>
           </section>

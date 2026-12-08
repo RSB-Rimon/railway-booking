@@ -57,10 +57,10 @@ passenger count remain in the form but do not filter results.
 |---|---|---|---|---|
 | AC-UC-004-01 | A train result has been selected. | Train details are displayed. | The details show train name/number, origin, destination, departure time, arrival time, fare, and remaining seats, and remaining seats are marked advisory before payment. | FR-006, NFR-008 |
 | AC-UC-004-02 | Train details are displayed. | Times and fare are rendered. | Times use Bangladesh timezone and fare uses BDT. | FR-007, FR-008, NFR-003, NFR-004 |
-| AC-UC-004-03 | A Guest is reviewing train details. | The Guest chooses to continue to booking. | Authentication is required before booking can continue and no booking is created for the Guest. | FR-004, PERM-002, PERM-004 |
+| AC-UC-004-03 | A Guest selects a train to continue to booking. | The Guest continues from train search. | The Guest is sent to sign in with the selected train and search criteria preserved as the post-authentication destination; the Guest can switch between sign-in and sign-up without losing that destination; after successful Passenger authentication, the same booking review is shown and no booking is created for the Guest. | FR-004, PERM-002, PERM-004 |
 | AC-UC-004-04 | An authenticated Passenger continues from train details. | The Passenger selects the train for booking. | Exactly one selected train is carried into booking; no coach, seat, seat class, intermediate stop, journey segment, or connecting journey is selected. | FR-027, DCON-001–DCON-005 |
 | AC-UC-004-05 | A train result has been selected. | The details screen is shown. | No seat-number field, seat-class field, coach field, or seat map is displayed. | FR-027, CON-004 |
-| AC-UC-004-06 | Train results are displayed. | The actor selects one train. | Exactly that train is visibly selected and the search criteria are retained; selecting it does not reserve a seat or create a booking. | FR-006, BINV-006 |
+| AC-UC-004-06 | Train results are displayed. | The actor chooses a train to continue. | The booking review page shows that train, carries the search criteria, and provides a return link to the same search; no booking or seat reservation is created by choosing the train. | FR-006, BINV-006 |
 
 ---
 
@@ -72,7 +72,8 @@ passenger count remain in the form but do not filter results.
 | AC-UC-005-02 | Displayed remaining seats are `R`; submitted quantity is `Q < 1` or `Q > R`. | The Passenger submits the booking. | The booking is rejected before payment and no checkout, seat hold, or capacity change is created. | FR-009, BINV-003, EX-001, EX-002 |
 | AC-UC-005-03 | Quantity `Q` is selected and the number of provided passenger names is not `Q`. | The Passenger submits the booking. | The booking cannot be submitted until the name count equals the ticket quantity. | FR-010, BINV-005, EX-003 |
 | AC-UC-005-04 | A Passenger has existing bookings and remaining seats are sufficient. | The Passenger submits a new booking. | The submission is not rejected solely because of prior purchases; quantity is limited only by remaining seats. | FR-009, CON-005, BINV-004 |
-| AC-UC-005-05 | A valid booking request has been accepted for payment. | The booking request is recorded. | Booking status is pending payment; no booking reference, confirmed ticket, confirmation email, seat hold, reservation, or confirmed-count change exists. | FR-015, FR-029, NFR-008, BINV-006, BINV-007 |
+| AC-UC-005-05 | A valid booking request has been accepted for saving. | The Passenger booking API is called. | A booking with status `UNPAID` is saved; no checkout, payment record, booking reference, confirmed ticket, confirmation email, seat hold, reservation, or confirmed-count change is created. | FR-015, FR-029, NFR-008, BINV-006, BINV-007 |
+| AC-UC-005-06 | An authenticated Passenger has selected quantity `Q`. | Passenger details are displayed. | Exactly `Q` editable passenger-name fields are shown; the first is prefilled with the authenticated Passenger's name and remains editable, and each remaining field is blank and editable. | FR-010 |
 
 ---
 
@@ -119,7 +120,7 @@ passenger count remain in the form but do not filter results.
 | AC-UC-009-01 | A booking is `CONFIRMED` and the Passenger has a registered email address. | Confirmation email is sent. | The recipient equals the registered email address on the Passenger account. | FR-017, BINV-022 |
 | AC-UC-009-02 | A booking is `CONFIRMED`. | Confirmation email content is generated. | The email contains booking reference, train details, passenger names, and total paid. | FR-017 |
 | AC-UC-009-03 | Confirmation email content and the confirmed booking record are compared. | Content is verified. | Booking reference, train details, passenger names, and total paid match the booking record. | NFR-006, BINV-021 |
-| AC-UC-009-04 | A booking is pending payment or paid-but-unconfirmed. | Booking outcomes are processed. | No confirmation email is sent for that booking. | FR-017 |
+| AC-UC-009-04 | A booking is `UNPAID` or paid-but-unconfirmed. | Booking outcomes are processed. | No confirmation email is sent for that booking. | FR-017 |
 
 ---
 

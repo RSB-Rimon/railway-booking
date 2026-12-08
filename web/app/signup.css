@@ -297,6 +297,7 @@
   text-align: center;
 }
 
+.rb-signup-role-note a,
 .rb-login-note a {
   color: var(--rb-forest);
   font-weight: 600;

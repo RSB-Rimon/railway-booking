@@ -63,7 +63,7 @@ The MVP domain excludes:
 | VO-011 | `PaymentOutcome` | MVP recognizes provider-reported success only. Other outcomes are deferred. | FR-015, AMB-002 |
 | VO-012 | `ConfirmationEmailContent` | Booking reference, train details, passenger names, and total paid. | FR-017, NFR-006 |
 | VO-013 | `RefundNotice` | Exact approved message shown when payment succeeds but tickets are unavailable. | FR-030 |
-| VO-014 | `BookingStatus` | `PENDING_PAYMENT`, `CONFIRMED`, or `PAID_UNCONFIRMED`. | FR-012, FR-015 |
+| VO-014 | `BookingStatus` | `UNPAID`, `CONFIRMED`, or `PAID_UNCONFIRMED`. | FR-012, FR-015 |
 
 ### 2.3 Deferred domain concepts
 
@@ -170,7 +170,7 @@ classDiagram
 
     class BookingStatus {
         <<ValueObject>>
-        +PENDING_PAYMENT
+        +UNPAID
         +CONFIRMED
         +PAID_UNCONFIRMED
     }
@@ -379,13 +379,13 @@ flowchart LR
 
 ```mermaid
 stateDiagram-v2
-    [*] --> PendingPayment : booking submitted with names and quantity
-    PendingPayment --> Confirmed : payment success and availability sufficient
-    PendingPayment --> PaidUnconfirmed : payment success but availability insufficient
+    [*] --> Unpaid : booking saved with names and quantity
+    Unpaid --> Confirmed : payment success and availability sufficient
+    Unpaid --> PaidUnconfirmed : payment success but availability insufficient
     Confirmed --> [*] : immutable MVP endpoint
     PaidUnconfirmed --> [*] : refund notice shown; manual refund outside app
 
-    note right of PendingPayment
+    note right of Unpaid
       No seat hold exists in MVP.
       Availability shown before payment is advisory.
     end note
